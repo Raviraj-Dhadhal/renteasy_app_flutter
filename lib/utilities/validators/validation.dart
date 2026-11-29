@@ -1,5 +1,12 @@
 class AppValidators{
 
+  static String? validateEmptyText(String? fieldName, String? value) {
+    if (value == null || value.isEmpty) {
+      return '$fieldName is required.';
+    }
+    return null;
+  }
+
   static String? validatorFullName(String? value){
     if (value == null || value.isEmpty){
       return "Full Name is Required.";

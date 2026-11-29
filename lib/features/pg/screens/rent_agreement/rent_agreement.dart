@@ -1,31 +1,70 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:renteasy_app/commons/widgets/app_bar/appbar.dart';
+import 'package:renteasy_app/data/repositories/authentication/authentication_repository.dart';
+import 'package:renteasy_app/features/pg/controllers/property_controller.dart';
+import 'package:renteasy_app/features/pg/models/property_model.dart';
 import 'package:renteasy_app/features/pg/screens/rent_agreement/widgets/agreement_id_card.dart';
 import 'package:renteasy_app/features/pg/screens/rent_agreement/widgets/agreement_property_card.dart';
 import 'package:renteasy_app/features/pg/screens/rent_agreement/widgets/agreement_sections_list.dart';
-import 'package:renteasy_app/features/pg/screens/rent_agreement/widgets/agreement_signature_box.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
-import 'package:renteasy_app/utilities/constants/image_string.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
 
 class RentAgreementScreen extends StatelessWidget {
-  const RentAgreementScreen({
-    super.key,
-    this.agreementId = '#RE-2024-884',
-    this.propertyTitle = 'The Aura Residences',
-    this.propertyLocation = '123 Skyview Terrace, Downtown',
-    this.monthlyRent = '₹2,400',
-    this.securityDeposit = '₹2,400',
-    this.propertyImage = images.propertyHome3,
-  });
+  const RentAgreementScreen({super.key});
 
-  final String agreementId;
-  final String propertyTitle;
-  final String propertyLocation;
-  final String monthlyRent;
-  final String securityDeposit;
-  final String propertyImage;
+  Future<Map<String, dynamic>?> _loadAgreementData() async {
+    final uid = AuthenticationRepository.instance.authUser?.uid ?? '';
+    if (uid.isEmpty) return null;
+
+    final db = FirebaseFirestore.instance;
+    String propertyId = '';
+    String duration = '11 Months';
+    String moveInDate = '';
+
+    // 1. Check if user has an approved rental request
+    final reqSnap = await db
+        .collection('rental_requests')
+        .where('tenantId', isEqualTo: uid)
+        .where('status', isEqualTo: 'approved')
+        .limit(1)
+        .get();
+
+    if (reqSnap.docs.isNotEmpty) {
+      final data = reqSnap.docs.first.data();
+      propertyId = (data['propertyId'] ?? '').toString();
+      duration = (data['rentalDuration'] ?? '11 Months').toString();
+      moveInDate = (data['moveInDate'] ?? '').toString();
+    } else {
+      // 2. Or check if assignedPropertyId is set on users/{uid} in Firebase
+      final userDoc = await db.collection('users').doc(uid).get();
+      if (userDoc.exists) {
+        propertyId = (userDoc.data()?['assignedPropertyId'] ?? '').toString();
+      }
+    }
+
+    if (propertyId.isEmpty) return null;
+
+    PropertyModel? property;
+    final cached = PropertyController.instance.allProperties
+        .where((p) => p.propertyId == propertyId)
+        .toList();
+    if (cached.isNotEmpty) {
+      property = cached.first;
+    } else {
+      final propDoc = await db.collection('properties').doc(propertyId).get();
+      if (propDoc.exists) {
+        property = PropertyModel.fromSnapshot(propDoc);
+      }
+    }
+
+    if (property == null) return null;
+    return {
+      'property': property,
+      'duration': duration,
+      'moveInDate': moveInDate,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,11 +77,15 @@ class RentAgreementScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Sign Rent Agreement',
-              style: Theme.of(context).textTheme.headlineSmall!.apply(color: AppColors.primaryTextColor).copyWith(fontWeight: FontWeight.bold),
+              'Rent Agreement',
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineSmall!
+                  .apply(color: AppColors.primaryTextColor)
+                  .copyWith(fontWeight: FontWeight.bold),
             ),
             const Text(
-              'Review and sign your rental agreement',
+              'Your active PG rental terms & pricing',
               style: TextStyle(
                 fontSize: 12.0,
                 color: AppColors.secondaryTextColor,
@@ -52,68 +95,92 @@ class RentAgreementScreen extends StatelessWidget {
           ],
         ),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(AppSizes.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Agreement ID & Dates Card
-              AgreementIdCard(agreementId: agreementId),
-              const SizedBox(height: 16.0),
+      body: FutureBuilder<Map<String, dynamic>?>(
+        future: _loadAgreementData(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator(color: AppColors.button));
+          }
 
-              // Property Card with Top Rounded Image
-              AgreementPropertyCard(
-                title: propertyTitle,
-                location: propertyLocation,
-                monthlyRent: monthlyRent,
-                securityDeposit: securityDeposit,
-                image: propertyImage,
-              ),
-              const SizedBox(height: 18.0),
-
-              // Agreement Clauses and Sections
-              const AgreementSectionsList(),
-              const SizedBox(height: 20.0),
-
-              // Digital Signature Box
-              const AgreementSignatureBox(),
-              const SizedBox(height: 24.0),
-
-              // Sign & Submit Button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Get.snackbar(
-                      'Agreement Signed',
-                      'Your digital agreement $agreementId has been securely signed and submitted!',
-                      snackPosition: SnackPosition.BOTTOM,
-                      backgroundColor: AppColors.button,
-                      colorText: Colors.white,
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.button,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
-                    padding: const EdgeInsets.symmetric(vertical: 14.0),
-                    elevation: 0,
-                  ),
-                  child: const Text(
-                    'Sign & Finalize Agreement',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 15.0,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'poppins',
+          final data = snapshot.data;
+          if (data == null) {
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.all(AppSizes.defaultSpace),
+                child: const Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.description_outlined, size: 64, color: AppColors.button),
+                    SizedBox(height: 16),
+                    Text(
+                      'No Active Rent Agreement',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'poppins',
+                        color: AppColors.primaryTextColor,
+                      ),
                     ),
-                  ),
+                    SizedBox(height: 8),
+                    Text(
+                      'You have not been assigned to any PG yet. Once an owner approves your rental request, your agreement will appear here.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.secondaryTextColor,
+                        fontFamily: 'poppins',
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 32.0),
-            ],
-          ),
-        ),
+            );
+          }
+
+          final property = data['property'] as PropertyModel;
+          final duration = data['duration'] as String;
+          final moveInDate = data['moveInDate'] as String;
+
+          return SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.all(AppSizes.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Agreement ID & Dates Card
+                  AgreementIdCard(
+                    agreementId: '#RE-${property.propertyId.toUpperCase()}',
+                    status: 'Active',
+                    createdDate: moveInDate.isNotEmpty ? moveInDate : 'Active',
+                    effectiveDate: moveInDate.isNotEmpty ? moveInDate : 'Active',
+                    expiryDate: duration,
+                  ),
+                  const SizedBox(height: 16.0),
+
+                  // Property Card with PG Title, Location, Rent & Security Deposit
+                  AgreementPropertyCard(
+                    title: property.title,
+                    location: property.location,
+                    monthlyRent: property.formattedPrice,
+                    securityDeposit: '₹${property.securityDeposit.round()}',
+                    image: property.heroImage,
+                  ),
+                  const SizedBox(height: 18.0),
+
+                  // Common PG Rental Rules & Clauses
+                  AgreementSectionsList(
+                    ownerName: property.ownerName,
+                    ownerPhone: property.ownerPhone,
+                    monthlyRent: property.formattedPrice,
+                    maintenance: '₹${property.maintenance.round()}',
+                    duration: duration,
+                  ),
+                  const SizedBox(height: 32.0),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

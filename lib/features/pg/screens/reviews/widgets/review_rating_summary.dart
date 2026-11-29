@@ -4,12 +4,22 @@ import 'package:renteasy_app/utilities/constants/colors.dart';
 class ReviewRatingSummary extends StatelessWidget {
   const ReviewRatingSummary({
     super.key,
-    this.rating = '4.8',
-    this.reviewCount = '124',
+    required this.rating,
+    required this.reviewCount,
+    this.star5 = 0.0,
+    this.star4 = 0.0,
+    this.star3 = 0.0,
+    this.star2 = 0.0,
+    this.star1 = 0.0,
   });
 
   final String rating;
   final String reviewCount;
+  final double star5;
+  final double star4;
+  final double star3;
+  final double star2;
+  final double star1;
 
   @override
   Widget build(BuildContext context) {
@@ -68,15 +78,15 @@ class ReviewRatingSummary extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                _buildStarRow(5, 0.85),
+                _buildStarRow(5, star5),
                 const SizedBox(height: 4),
-                _buildStarRow(4, 0.15),
+                _buildStarRow(4, star4),
                 const SizedBox(height: 4),
-                _buildStarRow(3, 0.05),
+                _buildStarRow(3, star3),
                 const SizedBox(height: 4),
-                _buildStarRow(2, 0.02),
+                _buildStarRow(2, star2),
                 const SizedBox(height: 4),
-                _buildStarRow(1, 0.01),
+                _buildStarRow(1, star1),
               ],
             ),
           ),

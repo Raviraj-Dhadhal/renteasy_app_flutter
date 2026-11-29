@@ -12,10 +12,10 @@ import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:renteasy_app/features/authentication/controllers/onboarding_controller.dart';
 
 
-class OnBoardingDotNavigation extends StatelessWidget{
-  OnBoardingDotNavigation({
-    super.key
-    });
+class OnBoardingDotNavigation extends StatelessWidget {
+  const OnBoardingDotNavigation({
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context){

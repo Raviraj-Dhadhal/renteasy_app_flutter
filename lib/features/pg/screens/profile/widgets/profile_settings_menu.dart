@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:renteasy_app/features/authentication/screens/login/login.dart';
+import 'package:renteasy_app/data/repositories/authentication/authentication_repository.dart';
+import 'package:renteasy_app/features/pg/controllers/user_controller.dart';
 import 'package:renteasy_app/features/pg/screens/contact_us/contact_us.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
@@ -39,6 +40,27 @@ class ProfileSettingsMenu extends StatelessWidget {
               ),
               _buildDivider(),
               ListTile(
+                onTap: () => UserController.instance.deleteAccountWarningPopup(),
+                leading: Container(
+                  padding: const EdgeInsets.all(8.0),
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10.0),
+                  ),
+                  child: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
+                ),
+                title: const Text(
+                  'Close Account',
+                  style: TextStyle(
+                    fontSize: 14.0,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.error,
+                    fontFamily: 'poppins',
+                  ),
+                ),
+              ),
+              _buildDivider(),
+              ListTile(
                 onTap: () {
                   Get.defaultDialog(
                     title: 'Logout',
@@ -47,7 +69,7 @@ class ProfileSettingsMenu extends StatelessWidget {
                     textCancel: 'Cancel',
                     confirmTextColor: Colors.white,
                     buttonColor: AppColors.error,
-                    onConfirm: () => Get.offAll(() => const LoginScreen()),
+                    onConfirm: () => AuthenticationRepository.instance.logout(),
                   );
                 },
                 leading: Container(

@@ -1,51 +1,49 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:renteasy_app/features/pg/controllers/book_visit_controller.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 
-class BookVisitTimeSelector extends StatefulWidget {
+class BookVisitTimeSelector extends StatelessWidget {
   const BookVisitTimeSelector({super.key});
 
   @override
-  State<BookVisitTimeSelector> createState() => _BookVisitTimeSelectorState();
-}
-
-class _BookVisitTimeSelectorState extends State<BookVisitTimeSelector> {
-  String selectedTime = '11:30 AM';
-  final List<String> times = ['10:00 AM', '11:30 AM', '1:00 PM'];
-
-  @override
   Widget build(BuildContext context) {
-    return Row(
-      children: times.map((time) {
-        final isSelected = time == selectedTime;
-        return Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            child: GestureDetector(
-              onTap: () => setState(() => selectedTime = time),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10.0),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isSelected ? AppColors.button : Colors.white,
-                  borderRadius: BorderRadius.circular(20.0),
-                  border: Border.all(
-                    color: isSelected ? AppColors.button : const Color(0xFFE2E2EA),
+    final controller = BookVisitController.instance;
+
+    return Obx(
+      () => Row(
+        children: controller.timeSlots.map((time) {
+          final isSelected = time == controller.selectedTime.value;
+          return Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+              child: GestureDetector(
+                onTap: () => controller.selectedTime.value = time,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 10.0),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isSelected ? AppColors.button : Colors.white,
+                    borderRadius: BorderRadius.circular(20.0),
+                    border: Border.all(
+                      color: isSelected ? AppColors.button : const Color(0xFFE2E2EA),
+                    ),
                   ),
-                ),
-                child: Text(
-                  time,
-                  style: TextStyle(
-                    fontSize: 12.0,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    color: isSelected ? Colors.white : AppColors.primaryTextColor,
-                    fontFamily: 'poppins',
+                  child: Text(
+                    time,
+                    style: TextStyle(
+                      fontSize: 12.0,
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                      color: isSelected ? Colors.white : AppColors.primaryTextColor,
+                      fontFamily: 'poppins',
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      }).toList(),
+          );
+        }).toList(),
+      ),
     );
   }
 }

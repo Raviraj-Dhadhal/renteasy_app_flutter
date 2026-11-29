@@ -1,44 +1,35 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:renteasy_app/commons/widgets/app_bar/appbar.dart';
-import 'package:renteasy_app/features/authentication/screens/login/login.dart';
-import 'package:renteasy_app/features/pg/screens/gallery/widgets/gallery_category_grid.dart';
 import 'package:renteasy_app/features/pg/screens/gallery/widgets/gallery_hero_image.dart';
-import 'package:renteasy_app/features/pg/screens/gallery/widgets/gallery_view_all_card.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 import 'package:renteasy_app/utilities/constants/image_string.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
 
 class GalleryScreen extends StatelessWidget {
-  const GalleryScreen({super.key});
+  const GalleryScreen({
+    super.key,
+    this.propertyTitle = 'Gallery',
+    this.heroImage = images.propertyHome1,
+    this.galleryImages = const [],
+  });
+
+  final String propertyTitle;
+  final String heroImage;
+  final List<String> galleryImages;
 
   @override
   Widget build(BuildContext context) {
+    final List<String> allPhotos = [
+      if (heroImage.isNotEmpty) heroImage,
+      ...galleryImages.where((img) => img.isNotEmpty && img != heroImage),
+    ];
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: RAppBar(
         showBackArrow: true,
-        titleText: 'Gallery',
-        action: [
-          IconButton(
-            icon: const Icon(Icons.share_outlined, color: AppColors.button),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout_rounded, color: AppColors.button),
-            onPressed: () {
-              Get.defaultDialog(
-                title: 'Logout',
-                middleText: 'Are you sure you want to log out of RentEasy?',
-                textConfirm: 'Logout',
-                textCancel: 'Cancel',
-                confirmTextColor: Colors.white,
-                buttonColor: AppColors.error,
-                onConfirm: () => Get.offAll(() => const LoginScreen()),
-              );
-            },
-          ),
-        ],
+        showLogout: true,
+        titleText: propertyTitle,
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -46,40 +37,49 @@ class GalleryScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Main Featured Hero Image with count badge
-              const GalleryHeroImage(
-                image: images.propertyLivingRoom,
-                countText: '1/12',
+              // Main Property Hero Image with live count badge
+              GalleryHeroImage(
+                image: allPhotos.isNotEmpty ? allPhotos.first : images.propertyHome1,
+                countText: '1/${allPhotos.isEmpty ? 1 : allPhotos.length}',
               ),
               const SizedBox(height: 20.0),
 
-              // Living Room Category
-              const GalleryCategoryGrid(
-                title: 'Living Room',
-                image1: images.propertyLivingRoom,
-                image2: images.propertyHome2Living,
+              const Text(
+                'Property Photos',
+                style: TextStyle(
+                  fontSize: 15.0,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'poppins',
+                  color: AppColors.primaryTextColor,
+                ),
               ),
-              const SizedBox(height: 20.0),
+              const SizedBox(height: 12.0),
 
-              // Bedroom Category
-              const GalleryCategoryGrid(
-                title: 'Bedroom',
-                image1: images.propertyBedroom,
-                image2: images.propertyHome1,
-              ),
-              const SizedBox(height: 20.0),
-
-              // Kitchen & Bathroom Category with View All action
-              GalleryViewAllCard(
-                image: images.propertyKitchen,
-                totalPhotos: '12',
-                onTap: () {
-                  Get.snackbar(
-                    'Full Gallery',
-                    'Showing all 12 high-resolution photos',
-                    snackPosition: SnackPosition.BOTTOM,
-                    backgroundColor: AppColors.button,
-                    colorText: Colors.white,
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: allPhotos.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12.0,
+                  mainAxisSpacing: 12.0,
+                  childAspectRatio: 1.25,
+                ),
+                itemBuilder: (context, index) {
+                  final img = allPhotos[index];
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(16.0),
+                    child: img.startsWith('http')
+                        ? Image.network(
+                            img,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => _fallbackTile(),
+                          )
+                        : Image.asset(
+                            img,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => _fallbackTile(),
+                          ),
                   );
                 },
               ),
@@ -88,6 +88,13 @@ class GalleryScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _fallbackTile() {
+    return Container(
+      color: const Color(0xFFEFF2FE),
+      child: const Icon(Icons.image, color: AppColors.button),
     );
   }
 }

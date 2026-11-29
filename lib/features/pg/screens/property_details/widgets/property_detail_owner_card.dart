@@ -1,25 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:renteasy_app/features/pg/screens/chat/chat_screen.dart';
+import 'package:renteasy_app/features/pg/models/property_model.dart';
 import 'package:renteasy_app/features/pg/screens/owner_profile/owner_profile.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
-import 'package:renteasy_app/utilities/constants/image_string.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
+import 'package:renteasy_app/utilities/popups/contact_preview_dialog.dart';
 
 class PropertyDetailOwnerCard extends StatelessWidget {
   const PropertyDetailOwnerCard({
     super.key,
-    this.name = 'Mahek Patel',
+    this.ownerId = '',
+    this.name = 'Owner',
     this.title = 'Verified Owner',
-    this.image = images.userProfileImage,
+    this.phone = '+91 98222 11111',
+    this.property,
   });
 
+  final String ownerId;
   final String name;
   final String title;
-  final String image;
+  final String phone;
+  final PropertyModel? property;
 
   @override
   Widget build(BuildContext context) {
+    void openOwnerProfile() {
+      Get.to(
+        () => OwnerProfileScreen(
+          ownerId: ownerId,
+          ownerName: name,
+          ownerPhone: phone,
+          property: property,
+        ),
+      );
+    }
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
@@ -31,16 +46,17 @@ class PropertyDetailOwnerCard extends StatelessWidget {
       child: Row(
         children: [
           GestureDetector(
-            onTap: () => Get.to(() => const OwnerProfileScreen()),
-            child: CircleAvatar(
+            onTap: openOwnerProfile,
+            child: const CircleAvatar(
               radius: 22,
-              backgroundImage: AssetImage(image),
+              backgroundColor: Color(0xFFEDEAFD),
+              child: Icon(Icons.person_outline, color: AppColors.button, size: 22),
             ),
           ),
           const SizedBox(width: 12.0),
           Expanded(
             child: GestureDetector(
-              onTap: () => Get.to(() => const OwnerProfileScreen()),
+              onTap: openOwnerProfile,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -74,7 +90,7 @@ class PropertyDetailOwnerCard extends StatelessWidget {
               ),
               child: const Icon(Icons.chat_bubble_outline, color: AppColors.button, size: 18),
             ),
-            onPressed: () => Get.to(() => ChatScreen(ownerName: name)),
+            onPressed: () => AppContactPreview.show(name: name, phoneNumber: phone),
           ),
           IconButton(
             icon: Container(
@@ -85,7 +101,7 @@ class PropertyDetailOwnerCard extends StatelessWidget {
               ),
               child: const Icon(Icons.phone_outlined, color: AppColors.button, size: 18),
             ),
-            onPressed: () {},
+            onPressed: () => AppContactPreview.show(name: name, phoneNumber: phone),
           ),
         ],
       ),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:renteasy_app/commons/widgets/app_bar/appbar.dart';
+import 'package:renteasy_app/features/pg/controllers/property_controller.dart';
 import 'package:renteasy_app/features/pg/screens/nearby/widgets/nearby_location_badge.dart';
 import 'package:renteasy_app/features/pg/screens/nearby/widgets/nearby_property_tile.dart';
+import 'package:renteasy_app/features/pg/screens/property_details/property_details.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
-import 'package:renteasy_app/utilities/constants/image_string.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
 
 class NearbyPropertiesScreen extends StatelessWidget {
@@ -11,6 +13,8 @@ class NearbyPropertiesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(PropertyController());
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: const RAppBar(
@@ -18,70 +22,60 @@ class NearbyPropertiesScreen extends StatelessWidget {
         showLogout: true,
         titleText: 'Nearby You',
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(AppSizes.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Current Location Badge & Info
-              const NearbyLocationBadge(),
-              const SizedBox(height: 18.0),
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return const Center(child: CircularProgressIndicator(color: AppColors.button));
+        }
 
-              // Nearby Property List
-              NearbyPropertyTile(
-                image: images.propertyHome1,
-                title: 'Skyline Heights',
-                distance: '450 m away',
-                location: 'Amin Marg, Rajkot',
-                price: '₹24,000',
-                rating: '4.8',
-              ),
-              const SizedBox(height: 12.0),
-
-              NearbyPropertyTile(
-                image: images.propertyHome2,
-                title: 'The Green Villa',
-                distance: '1.2 km away',
-                location: 'Kalawad Road, Rajkot',
-                price: '₹42,000',
-                rating: '4.6',
-              ),
-              const SizedBox(height: 12.0),
-
-              NearbyPropertyTile(
-                image: images.propertyHome3,
-                title: 'Modern Studio',
-                distance: '2.5 km away',
-                location: 'Yagnik Road, Rajkot',
-                price: '₹18,500',
-                rating: '4.9',
-              ),
-              const SizedBox(height: 12.0),
-
-              NearbyPropertyTile(
-                image: images.propertyBedroom,
-                title: 'Royal Residency',
-                distance: '3.8 km away',
-                location: 'University Road, Rajkot',
-                price: '₹35,000',
-                rating: '4.7',
-              ),
-              const SizedBox(height: 12.0),
-
-              NearbyPropertyTile(
-                image: images.propertyKitchen,
-                title: 'The Penthouse',
-                distance: '4.2 km away',
-                location: 'Race Course Road, Rajkot',
-                price: '₹65,000',
-                rating: '5.0',
-              ),
-              const SizedBox(height: 36.0),
-            ],
+        final nearby = controller.nearbyProperties;
+        return SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.all(AppSizes.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const NearbyLocationBadge(),
+                const SizedBox(height: 18.0),
+                if (nearby.isEmpty)
+                  const Center(
+                    child: Text(
+                      'No nearby properties found.',
+                      style: TextStyle(color: AppColors.secondaryTextColor),
+                    ),
+                  )
+                else
+                  ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: nearby.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12.0),
+                    itemBuilder: (context, index) {
+                      final prop = nearby[index];
+                      return NearbyPropertyTile(
+                        image: prop.heroImage,
+                        title: prop.title,
+                        distance: prop.propertyType,
+                        location: prop.location,
+                        price: prop.formattedPrice,
+                        rating: prop.rating.toStringAsFixed(1),
+                        onTap: () => Get.to(() => PropertyDetailsScreen(
+                              title: prop.title,
+                              location: prop.location,
+                              price: prop.formattedPrice,
+                              rating: prop.rating.toStringAsFixed(1),
+                              unitType: prop.propertyType,
+                              image: prop.heroImage,
+                              property: prop,
+                            )),
+                      );
+                    },
+                  ),
+                const SizedBox(height: 36.0),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      }),
     );
   }
 }

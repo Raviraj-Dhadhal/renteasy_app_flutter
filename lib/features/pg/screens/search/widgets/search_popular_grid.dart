@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:renteasy_app/commons/widgets/texts/section_heading.dart';
+import 'package:renteasy_app/features/pg/controllers/search_filter_controller.dart';
 import 'package:renteasy_app/features/pg/screens/search_results/property_list.dart';
 import 'package:renteasy_app/utilities/constants/image_string.dart';
 
@@ -18,10 +19,9 @@ class SearchPopularGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        RSectionHeading(
+        const RSectionHeading(
           title: 'Popular Locations',
-          buttonTitle: 'View all',
-          onPressed: () {},
+          showActionButton: false,
         ),
         const SizedBox(height: 12.0),
         GridView.builder(
@@ -38,7 +38,11 @@ class SearchPopularGrid extends StatelessWidget {
             final city = popularCities[index];
 
             return GestureDetector(
-              onTap: () => Get.to(() => PropertyListScreen(searchQuery: city['name']!)),
+              onTap: () {
+                final controller = SearchFilterController.instance;
+                controller.searchQuery.value = city['name']!;
+                Get.to(() => PropertyListScreen(searchQuery: city['name']!));
+              },
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16.0),
                 child: Stack(

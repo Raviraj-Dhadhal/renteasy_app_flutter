@@ -7,7 +7,7 @@ environment:
   sdk: ^3.13.4
 
 dependencies:
-  firebase_core: ^4.15.0
+  firebase_core: ^5.2.0
   flutter:
     sdk: flutter
   flutter_svg: ^2.3.0 # flutter pub add flutter_svg
@@ -25,6 +25,13 @@ dependencies:
 
   smooth_page_indicator: ^3.0.0 # flutter pub add smooth_page_indicator
   iconsax_flutter: ^1.0.1 # flutter pub add iconsax_flutter
+  firebase_auth: ^7.1.0 # firebase authentication
+  cloud_firestore: ^7.2.0
+  connectivity_plus: ^7.3.2
+  google_sign_in: ^7.2.0
+  firebase_storage: ^14.1.0
+  image_picker: ^1.2.4
+  cached_network_image: ^4.0.7
 
   
   # flutter_native_splash: ^2.4.8 #run this command, flutter pub get
@@ -34,6 +41,26 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: "^0.14.4"
+
+#---- Icon Launcher ----
+flutter_launcher_icons:
+  android: true # can specify file name here e.g. "ic_launcher"
+  ios: true # can specify file name here e.g. "My-Launcher-Icon"
+  image_path: "assets/logo/RentEasy Brand Logo.png"
+  min_sdk_android: 21 # android min sdk min:16, default 21
+  web:
+    generate: true
+    image_path: "assets/logo/RentEasy Brand Logo.png"
+    background_color: "#hexcode"
+    theme_color: "#hexcode"
+  windows:
+    generate: true
+    image_path: "assets/logo/RentEasy Brand Logo.png"
+    icon_size: 48 # min:48, max:256, default: 48
+  macos:
+    generate: true
+    image_path: "assets/logo/RentEasy Brand Logo.png"
 
 flutter:
   uses-material-design: true

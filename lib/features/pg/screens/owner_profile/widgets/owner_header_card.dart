@@ -1,24 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:renteasy_app/features/pg/screens/chat/chat_screen.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
-import 'package:renteasy_app/utilities/constants/image_string.dart';
+import 'package:renteasy_app/utilities/popups/contact_preview_dialog.dart';
 
 class OwnerHeaderCard extends StatelessWidget {
   const OwnerHeaderCard({
     super.key,
-    this.name = 'Mahek Patel',
-    this.memberSince = 'Member since Oct 2020',
+    this.name = 'Owner',
+    this.phone = '+91 98222 11111',
+    this.memberSince = 'Verified Owner',
     this.rating = '4.9',
     this.reviewCount = '124',
-    this.image = images.userProfileImage,
   });
 
   final String name;
+  final String phone;
   final String memberSince;
   final String rating;
   final String reviewCount;
-  final String image;
 
   @override
   Widget build(BuildContext context) {
@@ -36,8 +34,9 @@ class OwnerHeaderCard extends StatelessWidget {
                   border: Border.all(color: AppColors.button, width: 2),
                 ),
                 padding: const EdgeInsets.all(2.0),
-                child: CircleAvatar(
-                  backgroundImage: AssetImage(image),
+                child: const CircleAvatar(
+                  backgroundColor: Color(0xFFEDEAFD),
+                  child: Icon(Icons.person_outline, size: 40, color: AppColors.button),
                 ),
               ),
               Positioned(
@@ -117,7 +116,7 @@ class OwnerHeaderCard extends StatelessWidget {
           children: [
             Expanded(
               child: ElevatedButton.icon(
-                onPressed: () => Get.to(() => ChatScreen(ownerName: name)),
+                onPressed: () => AppContactPreview.show(name: name, phoneNumber: phone),
                 icon: const Icon(Icons.chat_bubble_outline, size: 16, color: Colors.white),
                 label: const Text(
                   'Chat Now',
@@ -134,7 +133,7 @@ class OwnerHeaderCard extends StatelessWidget {
             const SizedBox(width: 12.0),
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: () {},
+                onPressed: () => AppContactPreview.show(name: name, phoneNumber: phone),
                 icon: const Icon(Icons.phone_outlined, size: 16, color: AppColors.button),
                 label: const Text(
                   'Call Owner',

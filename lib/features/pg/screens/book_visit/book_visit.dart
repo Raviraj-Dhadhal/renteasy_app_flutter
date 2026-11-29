@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:renteasy_app/commons/widgets/app_bar/appbar.dart';
+import 'package:renteasy_app/features/pg/controllers/book_visit_controller.dart';
 import 'package:renteasy_app/features/pg/screens/book_visit/widgets/book_visit_calendar.dart';
 import 'package:renteasy_app/features/pg/screens/book_visit/widgets/book_visit_details_form.dart';
 import 'package:renteasy_app/features/pg/screens/book_visit/widgets/book_visit_policy_card.dart';
@@ -14,12 +15,16 @@ import 'package:renteasy_app/utilities/constants/sizes.dart';
 class BookVisitScreen extends StatelessWidget {
   const BookVisitScreen({
     super.key,
+    this.propertyId = '',
+    this.ownerId = '',
     this.propertyTitle = 'Skyline Modern Studio',
     this.propertyLocation = 'Ahmedabad, Gujarat',
     this.propertyPrice = '₹25,000',
     this.propertyImage = images.propertyHome1,
   });
 
+  final String propertyId;
+  final String ownerId;
   final String propertyTitle;
   final String propertyLocation;
   final String propertyPrice;
@@ -27,6 +32,8 @@ class BookVisitScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(BookVisitController());
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: const RAppBar(
@@ -96,9 +103,9 @@ class BookVisitScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
+                children: [
                   Text(
                     'Total Cost',
                     style: TextStyle(
@@ -123,15 +130,13 @@ class BookVisitScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {
-                    Get.snackbar(
-                      'Visit Scheduled',
-                      'Your visit for $propertyTitle has been confirmed!',
-                      snackPosition: SnackPosition.BOTTOM,
-                      backgroundColor: AppColors.button,
-                      colorText: Colors.white,
-                    );
-                  },
+                  onPressed: () => controller.submitVisit(
+                    propertyId: propertyId,
+                    propertyTitle: propertyTitle,
+                    propertyLocation: propertyLocation,
+                    propertyImage: propertyImage,
+                    ownerId: ownerId,
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.button,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),

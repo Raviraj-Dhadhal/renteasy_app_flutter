@@ -50,7 +50,7 @@ class AppTexts {
   static const String resendEmailIn = "Resend email in";
   static const String verifyIdentity = "Verify Identity";
   static const String verifyIdentitySubtitle =
-      "We've sent a 6-digit verification code to \n ra***com";
+      "We've sent a 6-digit verification code to";
   static const String didntReceiveCode = "Didn't receive the code? ";
   static const String resendOTP = "Resend OTP";
   static const String verifyOTP = "Verify OTP";

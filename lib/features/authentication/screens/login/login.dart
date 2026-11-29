@@ -24,23 +24,23 @@ class LoginScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Screen-specific custom widget: Displays logo, greeting title, and subtitle
+              // Header (Logo, Title, Subtitle)
               const AppLoginHeader(),
               SizedBox(height: AppSizes.spaceBtwSections),
 
-              // Screen-specific custom widget: Contains email/password form fields & sign-in action
+              // Form (Email, Password, Forgot Pass, Sign In Button)
               AppLoginForm(),
               SizedBox(height: AppSizes.spaceBtwSections),
 
-              // Shared reusable widget: Divides form from social authentication options
+              // Divider
               const AppformDivider(dividerText: AppTexts.or),
               SizedBox(height: AppSizes.spaceBtwSections),
 
-              // Shared reusable widget: Third-party social login buttons (Google auth)
+              // Social Login Button (Google)
               const AppSocialButtons(),
               const SizedBox(height: 28),
 
-              // Footer: Navigation link to Sign Up screen for new users
+              // Footer: Don't have an account? Sign Up
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

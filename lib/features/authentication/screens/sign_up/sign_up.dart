@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:renteasy_app/commons/style/spacing_styles.dart';
 import 'package:renteasy_app/commons/widgets/login_signup/form_divider.dart';
 import 'package:renteasy_app/commons/widgets/login_signup/social_buttons.dart';
+import 'package:renteasy_app/features/authentication/controllers/signup_controller.dart';
 import 'package:renteasy_app/features/authentication/screens/login/login.dart';
 import 'package:renteasy_app/features/authentication/screens/sign_up/widgets/sign_up_form.dart';
 import 'package:renteasy_app/features/authentication/screens/sign_up/widgets/sign_up_header.dart';
@@ -15,6 +16,9 @@ class SignUpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(SignUpController());
+    final _formKey = GlobalKey<FormState>();
+    
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SingleChildScrollView(
@@ -24,23 +28,23 @@ class SignUpScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Screen-specific custom widget: Displays logo, sign-up title, and subtitle
+              // Header
               const AppSignUpHeader(),
               SizedBox(height: AppSizes.spaceBtwSections),
 
-              // Screen-specific custom widget: Contains registration fields (Name, Email, Phone, Passwords, Terms checkbox)
+              // Form
               AppSignUpForm(),
               SizedBox(height: AppSizes.spaceBtwSections),
 
-              // Shared reusable widget: Divides registration form from social sign-up options
+              // Divider
               const AppformDivider(dividerText: AppTexts.or),
               SizedBox(height: AppSizes.spaceBtwSections),
 
-              // Shared reusable widget: Third-party social registration buttons
+              // Social Buttons
               const AppSocialButtons(),
               const SizedBox(height: 28),
 
-              // Footer: Navigation link to Login screen for returning users
+              // Footer: Already have an account? Sign In
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:renteasy_app/features/pg/screens/map_view/property_map.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
+import 'package:renteasy_app/utilities/helpers/map_helper.dart';
 
 /// Reusable Floating Action Button across RentEasy screens.
-/// By default opens PropertyMapScreen to explore properties on the map.
+/// By default opens Google Maps directly.
 class RFloatingActionButton extends StatelessWidget {
   const RFloatingActionButton({
     super.key,
@@ -27,7 +26,7 @@ class RFloatingActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FloatingActionButton(
       heroTag: heroTag, // Set to avoid hero animation collision between multiple tabs
-      onPressed: onPressed ?? () => Get.to(() => const PropertyMapScreen()),
+      onPressed: onPressed ?? () => AppMapHelper.openGoogleMaps(),
       backgroundColor: backgroundColor,
       shape: const CircleBorder(),
       child: Icon(icon, color: iconColor, size: iconSize),

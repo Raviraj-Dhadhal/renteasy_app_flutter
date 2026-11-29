@@ -1,29 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:renteasy_app/commons/style/button_styles.dart';
+import 'package:renteasy_app/features/authentication/controllers/login_controller.dart';
 import 'package:renteasy_app/features/authentication/screens/pass_config/forgot_pass.dart';
-import 'package:renteasy_app/navigation_menu.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
 import 'package:renteasy_app/utilities/constants/text_strings.dart';
 import 'package:renteasy_app/utilities/validators/validation.dart';
 
 class AppLoginForm extends StatelessWidget {
-  AppLoginForm({super.key});
-
-  final formKey = GlobalKey<FormState>();
+  const AppLoginForm({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(LoginController());
+
     return Form(
-      key: formKey,
+      key: controller.loginFormKey,
       child: Column(
         children: [
           // Email Field
           TextFormField(
+            controller: controller.email,
             validator: AppValidators.validateEmail,
             keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.mail_outline),
               hintText: AppTexts.emailAddress,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
@@ -33,30 +35,60 @@ class AppLoginForm extends StatelessWidget {
           SizedBox(height: AppSizes.spaceBtwInputFields),
 
           // Password Field
-          TextFormField(
-            obscureText: true,
-            validator: (value) =>
-                value == null || value.isEmpty ? 'Password is Required.' : null,
-            decoration: InputDecoration(
-              hintText: AppTexts.password,
-              suffixIcon: const Icon(Icons.remove_red_eye),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+          Obx(
+            () => TextFormField(
+              controller: controller.password,
+              obscureText: controller.hidePassword.value,
+              validator: (value) => AppValidators.validateEmptyText('Password', value),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.lock_outline),
+                hintText: AppTexts.password,
+                suffixIcon: IconButton(
+                  onPressed: () => controller.hidePassword.value = !controller.hidePassword.value,
+                  icon: Icon(
+                    controller.hidePassword.value ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  ),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+                ),
               ),
             ),
           ),
           SizedBox(height: AppSizes.spaceBtwInputFields / 2),
 
-          // Forgot Password (aligned right)
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: () => Get.to(() => ForgotPassScreen()),
-              child: Text(
-                AppTexts.forgetPassword,
-                style: const TextStyle(color: AppColors.button),
+          // Remember Me & Forgot Password
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Remember Me Checkbox
+              Row(
+                children: [
+                  Obx(
+                    () => Checkbox(
+                      value: controller.rememberMe.value,
+                      onChanged: (value) => controller.rememberMe.value = !controller.rememberMe.value,
+                    ),
+                  ),
+                  Text(
+                    AppTexts.rememberMe,
+                    style: TextStyle(
+                      fontSize: AppSizes.fontSizeSm,
+                      color: AppColors.secondaryTextColor,
+                    ),
+                  ),
+                ],
               ),
-            ),
+
+              // Forgot Password
+              TextButton(
+                onPressed: () => Get.to(() => ForgotPassScreen()),
+                child: Text(
+                  AppTexts.forgetPassword,
+                  style: const TextStyle(color: AppColors.button),
+                ),
+              ),
+            ],
           ),
           SizedBox(height: AppSizes.spaceBtwSections),
 
@@ -64,11 +96,7 @@ class AppLoginForm extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {
-                if (formKey.currentState!.validate()) {
-                  Get.offAll(() => const NavigationMenu());
-                }
-              },
+              onPressed: () => controller.emailAndPasswordSignIn(),
               style: AppButtonStyles.primaryButton,
               child: Text(
                 AppTexts.signIn,

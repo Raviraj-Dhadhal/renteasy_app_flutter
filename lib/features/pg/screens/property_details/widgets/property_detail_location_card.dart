@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:renteasy_app/features/pg/screens/map_view/property_map.dart';
+import 'package:renteasy_app/features/pg/models/property_model.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
+import 'package:renteasy_app/utilities/helpers/map_helper.dart';
 
 class PropertyDetailLocationCard extends StatelessWidget {
-  const PropertyDetailLocationCard({super.key});
+  const PropertyDetailLocationCard({super.key, this.property});
+
+  final PropertyModel? property;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +27,11 @@ class PropertyDetailLocationCard extends StatelessWidget {
 
         // Interactive Map Preview
         GestureDetector(
-          onTap: () => Get.to(() => const PropertyMapScreen()),
+          onTap: () => AppMapHelper.openGoogleMaps(
+            latitude: property?.latitude,
+            longitude: property?.longitude,
+            query: property?.location,
+          ),
           child: Container(
             height: 130,
             width: double.infinity,

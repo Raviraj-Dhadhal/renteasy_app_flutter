@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:renteasy_app/commons/style/button_styles.dart';
 import 'package:renteasy_app/commons/style/spacing_styles.dart';
+import 'package:renteasy_app/features/authentication/controllers/forget_password_controller.dart';
 import 'package:renteasy_app/features/authentication/screens/login/login.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
 import 'package:renteasy_app/utilities/constants/text_strings.dart';
 
 class ResetPassScreen extends StatelessWidget {
-  const ResetPassScreen({super.key});
+  const ResetPassScreen({super.key, required this.email});
+
+  final String email;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +40,7 @@ class ResetPassScreen extends StatelessWidget {
                 width: 100,
                 height: 100,
                 decoration: BoxDecoration(
-                  color: AppColors.button.withOpacity(0.1),
+                  color: AppColors.button.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -47,6 +50,19 @@ class ResetPassScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 32),
+
+              // Email Display
+              Text(
+                email,
+                style: TextStyle(
+                  fontSize: AppSizes.fontSizeMd,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'poppins',
+                  color: AppColors.primaryTextColor,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 10),
 
               // Title
               Text(
@@ -91,7 +107,8 @@ class ResetPassScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: TextButton(
-                  onPressed: () {},
+                  onPressed: () =>
+                      ForgetPasswordController.instance.resendPasswordResetEmail(email),
                   child: Text(
                     AppTexts.resendEmail,
                     style: const TextStyle(color: AppColors.button),

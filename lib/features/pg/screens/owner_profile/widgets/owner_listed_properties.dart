@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:renteasy_app/commons/widgets/texts/section_heading.dart';
+import 'package:renteasy_app/features/pg/models/property_model.dart';
+import 'package:renteasy_app/features/pg/screens/property_details/property_details.dart';
 import 'package:renteasy_app/features/pg/screens/search_results/property_list.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
-import 'package:renteasy_app/utilities/constants/image_string.dart';
 
 class OwnerListedProperties extends StatelessWidget {
-  const OwnerListedProperties({super.key});
+  const OwnerListedProperties({
+    super.key,
+    required this.ownerName,
+    required this.properties,
+  });
+
+  final String ownerName;
+  final List<PropertyModel> properties;
 
   @override
   Widget build(BuildContext context) {
@@ -15,24 +23,38 @@ class OwnerListedProperties extends StatelessWidget {
         RSectionHeading(
           title: 'Listed Properties',
           buttonTitle: 'View all',
-          onPressed: () => Get.to(() => const PropertyListScreen(searchQuery: 'Rajkot')),
+          onPressed: () => Get.to(() => const PropertyListScreen(searchQuery: 'All')),
         ),
         const SizedBox(height: 12.0),
-        _buildPropertyTile(
-          image: images.propertyHome1,
-          title: 'Modern Studio',
-          location: 'Rajkot',
-          rating: '4.8',
-          price: '₹15,000/mo',
-        ),
-        const SizedBox(height: 10.0),
-        _buildPropertyTile(
-          image: images.propertyHome2,
-          title: 'Luxury Loft',
-          location: 'Rajkot East',
-          rating: '4.9',
-          price: '₹22,000/mo',
-        ),
+        if (properties.isEmpty)
+          const Text(
+            'No properties listed yet.',
+            style: TextStyle(
+              fontSize: 12.0,
+              color: AppColors.secondaryTextColor,
+              fontFamily: 'poppins',
+            ),
+          )
+        else
+          for (int i = 0; i < properties.length; i++) ...[
+            GestureDetector(
+              onTap: () => Get.to(() => PropertyDetailsScreen(
+                    property: properties[i],
+                    title: properties[i].title,
+                    location: properties[i].location,
+                    price: properties[i].formattedPrice,
+                    image: properties[i].heroImage,
+                  )),
+              child: _buildPropertyTile(
+                image: properties[i].heroImage,
+                title: properties[i].title,
+                location: properties[i].location,
+                rating: properties[i].rating.toStringAsFixed(1),
+                price: '${properties[i].formattedPrice}/mo',
+              ),
+            ),
+            if (i < properties.length - 1) const SizedBox(height: 10.0),
+          ],
       ],
     );
   }
@@ -77,13 +99,17 @@ class OwnerListedProperties extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 13.0,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'poppins',
-                        color: AppColors.primaryTextColor,
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13.0,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'poppins',
+                          color: AppColors.primaryTextColor,
+                        ),
                       ),
                     ),
                     Row(

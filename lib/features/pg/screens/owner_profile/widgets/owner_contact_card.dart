@@ -2,16 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 
 class OwnerContactCard extends StatelessWidget {
-  const OwnerContactCard({super.key});
+  const OwnerContactCard({
+    super.key,
+    this.name = 'Owner',
+    this.phone = '+91 98222 11111',
+    this.email = 'owner@renteasy.com',
+    this.location = 'Gujarat',
+  });
+
+  final String name;
+  final String phone;
+  final String email;
+  final String location;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'About Rajesh',
-          style: TextStyle(
+        Text(
+          'About $name',
+          style: const TextStyle(
             fontSize: 15.0,
             fontWeight: FontWeight.bold,
             fontFamily: 'poppins',
@@ -19,9 +30,9 @@ class OwnerContactCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6.0),
-        const Text(
-          'Dedicated property owner with over 5 years of experience in the Rajkot real estate market. I pride myself on providing high-quality, well-maintained studio apartments and family homes.',
-          style: TextStyle(
+        Text(
+          'Verified property owner offering well-maintained PGs, flats, and studio apartments in $location.',
+          style: const TextStyle(
             fontSize: 12.0,
             height: 1.4,
             color: AppColors.secondaryTextColor,
@@ -44,13 +55,13 @@ class OwnerContactCard extends StatelessWidget {
               _buildContactTile(
                 icon: Icons.phone_outlined,
                 title: 'Phone',
-                value: '+91 98XXX XXX01',
+                value: phone,
               ),
               const SizedBox(height: 10.0),
               _buildContactTile(
                 icon: Icons.email_outlined,
                 title: 'Email',
-                value: 'rajesh.p@renteasy.com',
+                value: email,
               ),
               const SizedBox(height: 10.0),
               _buildContactTile(
@@ -61,9 +72,9 @@ class OwnerContactCard extends StatelessWidget {
               const SizedBox(height: 12.0),
               const Divider(color: Color(0xFFEBEBF5), height: 1.0),
               const SizedBox(height: 10.0),
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: const [
+                children: [
                   _StatItem(label: 'Response Rate', value: '98% Rate'),
                   _StatItem(label: 'Avg. Time', value: '2h Avg. Time'),
                 ],

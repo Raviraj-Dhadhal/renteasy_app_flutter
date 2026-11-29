@@ -75,4 +75,23 @@ class AppFormatter {
 
     return formattedNumber.toString(); // Return the formatted phone number.
   }
+
+  /// Ensures a phone number has a country code prefix (defaults to +91 for 10-digit numbers).
+  static String formatWithCountryCode(String phoneNumber, {String defaultCode = '+91'}) {
+    final trimmed = phoneNumber.replaceAll(' ', '');
+    if (trimmed.startsWith('+')) return trimmed;
+    return '$defaultCode$trimmed';
+  }
+
+  /// Masks a phone number, showing only the last 2 digits (e.g. +91 ******66).
+  static String maskPhoneNumber(String phoneNumber) {
+    final trimmed = phoneNumber.trim();
+    if (trimmed.isEmpty) return '******00';
+    if (trimmed.length <= 2) return trimmed;
+    final lastTwo = trimmed.substring(trimmed.length - 2);
+    if (trimmed.startsWith('+') && trimmed.length > 5) {
+      return '${trimmed.substring(0, 3)} ******$lastTwo';
+    }
+    return '********$lastTwo';
+  }
 }

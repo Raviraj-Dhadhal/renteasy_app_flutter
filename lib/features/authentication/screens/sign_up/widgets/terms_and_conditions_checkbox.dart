@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:renteasy_app/features/authentication/controllers/signup_controller.dart';
 import 'package:renteasy_app/features/authentication/screens/terms_privacy/privacy_policy.dart';
 import 'package:renteasy_app/features/authentication/screens/terms_privacy/terms_of_use.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
@@ -12,14 +13,18 @@ class AppTermsAndConditionsCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = SignUpController.instance;
+
     return Row(
       children: [
         SizedBox(
           width: 24,
           height: 24,
-          child: Checkbox(
-            value: true,
-            onChanged: (value) {},
+          child: Obx(
+            () => Checkbox(
+              value: controller.privacyPolicy.value,
+              onChanged: (value) => controller.privacyPolicy.value = !controller.privacyPolicy.value,
+            ),
           ),
         ),
         const SizedBox(width: 10),

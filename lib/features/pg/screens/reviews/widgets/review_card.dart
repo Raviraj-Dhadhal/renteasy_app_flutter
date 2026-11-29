@@ -1,42 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:renteasy_app/features/pg/controllers/review_controller.dart';
+import 'package:renteasy_app/features/pg/models/review_model.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 
-class ReviewCard extends StatefulWidget {
+class ReviewCard extends StatelessWidget {
   const ReviewCard({
     super.key,
-    required this.name,
-    required this.timeAgo,
-    required this.comment,
-    this.rating = 5,
-    this.helpfulCount = 0,
-    this.attachedImage,
-    this.avatarImage,
+    required this.review,
   });
 
-  final String name;
-  final String timeAgo;
-  final String comment;
-  final int rating;
-  final int helpfulCount;
-  final String? attachedImage;
-  final String? avatarImage;
-
-  @override
-  State<ReviewCard> createState() => _ReviewCardState();
-}
-
-class _ReviewCardState extends State<ReviewCard> {
-  late int likes;
-  bool isLiked = false;
-
-  @override
-  void initState() {
-    super.initState();
-    likes = widget.helpfulCount;
-  }
+  final ReviewModel review;
 
   @override
   Widget build(BuildContext context) {
+    final controller = ReviewController.instance;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14.0),
@@ -55,7 +34,7 @@ class _ReviewCardState extends State<ReviewCard> {
                 radius: 18,
                 backgroundColor: const Color(0xFFEDEAFD),
                 child: Text(
-                  widget.name.isNotEmpty ? widget.name[0] : 'U',
+                  review.userName.isNotEmpty ? review.userName[0].toUpperCase() : 'U',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: AppColors.button,
@@ -69,7 +48,7 @@ class _ReviewCardState extends State<ReviewCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.name,
+                      review.userName,
                       style: const TextStyle(
                         fontSize: 13.0,
                         fontWeight: FontWeight.bold,
@@ -78,7 +57,7 @@ class _ReviewCardState extends State<ReviewCard> {
                       ),
                     ),
                     Text(
-                      widget.timeAgo,
+                      review.timeAgo,
                       style: const TextStyle(
                         fontSize: 10.0,
                         color: AppColors.secondaryTextColor,
@@ -90,8 +69,12 @@ class _ReviewCardState extends State<ReviewCard> {
               ),
               Row(
                 children: List.generate(
-                  widget.rating,
-                  (index) => const Icon(Icons.star, color: Color(0xFFF59E0B), size: 14),
+                  5,
+                  (index) => Icon(
+                    Icons.star,
+                    color: index < review.rating ? const Color(0xFFF59E0B) : const Color(0xFFE5E7EB),
+                    size: 14,
+                  ),
                 ),
               ),
             ],
@@ -100,7 +83,7 @@ class _ReviewCardState extends State<ReviewCard> {
 
           // Comment
           Text(
-            widget.comment,
+            review.comment,
             style: const TextStyle(
               fontSize: 12.0,
               height: 1.4,
@@ -110,12 +93,12 @@ class _ReviewCardState extends State<ReviewCard> {
           ),
 
           // Optional Attached Photo
-          if (widget.attachedImage != null) ...[
+          if (review.attachedImage.isNotEmpty) ...[
             const SizedBox(height: 10.0),
             ClipRRect(
               borderRadius: BorderRadius.circular(12.0),
               child: Image.asset(
-                widget.attachedImage!,
+                review.attachedImage,
                 height: 110,
                 width: double.infinity,
                 fit: BoxFit.cover,
@@ -125,45 +108,37 @@ class _ReviewCardState extends State<ReviewCard> {
           ],
           const SizedBox(height: 10.0),
 
-          // Footer: Helpful count & 3-dots
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              GestureDetector(
-                onTap: () {
-                  setState(() {
-                    isLiked = !isLiked;
-                    likes += isLiked ? 1 : -1;
-                  });
-                },
-                child: Row(
-                  children: [
-                    Icon(
-                      isLiked ? Icons.thumb_up : Icons.thumb_up_alt_outlined,
-                      size: 14,
-                      color: isLiked ? AppColors.button : AppColors.secondaryTextColor,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Helpful ($likes)',
-                      style: TextStyle(
-                        fontSize: 11.0,
-                        fontFamily: 'poppins',
-                        fontWeight: isLiked ? FontWeight.bold : FontWeight.normal,
+          // Footer: Helpful count
+          Obx(() {
+            final isLiked = controller.likedReviewIds.contains(review.reviewId);
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                GestureDetector(
+                  onTap: () => controller.toggleHelpful(review),
+                  child: Row(
+                    children: [
+                      Icon(
+                        isLiked ? Icons.thumb_up : Icons.thumb_up_alt_outlined,
+                        size: 14,
                         color: isLiked ? AppColors.button : AppColors.secondaryTextColor,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Text(
+                        'Helpful (${review.helpfulCount})',
+                        style: TextStyle(
+                          fontSize: 11.0,
+                          fontFamily: 'poppins',
+                          fontWeight: isLiked ? FontWeight.bold : FontWeight.normal,
+                          color: isLiked ? AppColors.button : AppColors.secondaryTextColor,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.more_vert, size: 16, color: AppColors.secondaryTextColor),
-                onPressed: () {},
-                constraints: const BoxConstraints(),
-                padding: EdgeInsets.zero,
-              ),
-            ],
-          ),
+              ],
+            );
+          }),
         ],
       ),
     );

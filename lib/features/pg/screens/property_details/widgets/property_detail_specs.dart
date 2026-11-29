@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:renteasy_app/features/pg/models/property_model.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
 
 class PropertyDetailSpecs extends StatelessWidget {
-  const PropertyDetailSpecs({super.key});
+  const PropertyDetailSpecs({super.key, this.property});
+
+  final PropertyModel? property;
 
   @override
   Widget build(BuildContext context) {
+    final p = property;
     final List<Map<String, dynamic>> specs = [
-      {'title': '2 Bedrooms', 'icon': Icons.bed_outlined},
-      {'title': '2 Bathrooms', 'icon': Icons.bathtub_outlined},
-      {'title': '1200 sq ft', 'icon': Icons.square_foot_outlined},
-      {'title': 'Furnished', 'icon': Icons.chair_outlined},
-      {'title': 'Parking', 'icon': Icons.local_parking_outlined},
-      {'title': '4th Floor', 'icon': Icons.layers_outlined},
+      {'title': '${p?.bedrooms ?? 1} Bedrooms', 'icon': Icons.bed_outlined},
+      {'title': '${p?.bathrooms ?? 1} Bathrooms', 'icon': Icons.bathtub_outlined},
+      {'title': '${p?.areaSqFt ?? 500} sq ft', 'icon': Icons.square_foot_outlined},
+      {'title': (p?.isFurnished ?? true) ? 'Furnished' : 'Unfurnished', 'icon': Icons.chair_outlined},
+      {'title': (p?.hasParking ?? false) ? 'Parking' : 'No Parking', 'icon': Icons.local_parking_outlined},
+      {'title': p?.floor ?? '2nd Floor', 'icon': Icons.layers_outlined},
     ];
 
     return GridView.builder(

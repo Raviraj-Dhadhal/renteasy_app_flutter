@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:renteasy_app/features/pg/models/property_model.dart';
 import 'package:renteasy_app/features/pg/screens/property_details/property_details.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
 
-class WishlistCard extends StatefulWidget {
+class WishlistCard extends StatelessWidget {
   const WishlistCard({
     super.key,
     required this.image,
@@ -14,6 +15,9 @@ class WishlistCard extends StatefulWidget {
     required this.rating,
     required this.reviewCount,
     required this.tags,
+    this.property,
+    this.isFavorite = true,
+    this.onFavoriteTap,
     this.onViewDetailsTap,
   });
 
@@ -24,14 +28,10 @@ class WishlistCard extends StatefulWidget {
   final String rating;
   final String reviewCount;
   final List<String> tags;
+  final PropertyModel? property;
+  final bool isFavorite;
+  final VoidCallback? onFavoriteTap;
   final VoidCallback? onViewDetailsTap;
-
-  @override
-  State<WishlistCard> createState() => _WishlistCardState();
-}
-
-class _WishlistCardState extends State<WishlistCard> {
-  bool isFavorite = true;
 
   @override
   Widget build(BuildContext context) {
@@ -60,17 +60,29 @@ class _WishlistCardState extends State<WishlistCard> {
                   topLeft: Radius.circular(16.0),
                   topRight: Radius.circular(16.0),
                 ),
-                child: Image.asset(
-                  widget.image,
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    height: 180,
-                    color: const Color(0xFFF3F3FA),
-                    child: const Icon(Icons.home_work_outlined, size: 48, color: AppColors.grey),
-                  ),
-                ),
+                child: image.startsWith('http')
+                    ? Image.network(
+                        image,
+                        height: 180,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          height: 180,
+                          color: const Color(0xFFF3F3FA),
+                          child: const Icon(Icons.home_work_outlined, size: 48, color: AppColors.grey),
+                        ),
+                      )
+                    : Image.asset(
+                        image,
+                        height: 180,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          height: 180,
+                          color: const Color(0xFFF3F3FA),
+                          child: const Icon(Icons.home_work_outlined, size: 48, color: AppColors.grey),
+                        ),
+                      ),
               ),
 
               // Rating Pill on Image
@@ -89,7 +101,7 @@ class _WishlistCardState extends State<WishlistCard> {
                       const Icon(Icons.star, color: Color(0xFFF59E0B), size: 14),
                       const SizedBox(width: 4),
                       Text(
-                        '${widget.rating} (${widget.reviewCount})',
+                        '$rating ($reviewCount)',
                         style: const TextStyle(
                           fontSize: 12.0,
                           fontWeight: FontWeight.bold,
@@ -102,12 +114,12 @@ class _WishlistCardState extends State<WishlistCard> {
                 ),
               ),
 
-              // Favorite Heart Button (active red)
+              // Favorite Heart Button
               Positioned(
                 top: 12.0,
                 right: 12.0,
                 child: GestureDetector(
-                  onTap: () => setState(() => isFavorite = !isFavorite),
+                  onTap: onFavoriteTap,
                   child: Container(
                     width: 36,
                     height: 36,
@@ -139,7 +151,7 @@ class _WishlistCardState extends State<WishlistCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  widget.title,
+                  title,
                   style: TextStyle(
                     fontSize: AppSizes.fontSizeMd + 1,
                     fontFamily: 'poppins',
@@ -152,36 +164,43 @@ class _WishlistCardState extends State<WishlistCard> {
                   children: [
                     const Icon(Icons.location_on_outlined, size: 15, color: AppColors.secondaryTextColor),
                     const SizedBox(width: 4),
-                    Text(
-                      widget.location,
-                      style: TextStyle(
-                        fontSize: AppSizes.fontSizeSm,
-                        fontFamily: 'poppins',
-                        color: AppColors.secondaryTextColor,
+                    Expanded(
+                      child: Text(
+                        location,
+                        style: TextStyle(
+                          fontSize: AppSizes.fontSizeSm,
+                          fontFamily: 'poppins',
+                          color: AppColors.secondaryTextColor,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10.0),
 
-                // Tags Row (e.g. 1 BHK • 2 Baths • Furnished)
+                // Tags Row
                 Wrap(
                   spacing: 6.0,
-                  children: widget.tags.map((tag) => Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF3F3FA),
-                      borderRadius: BorderRadius.circular(4.0),
-                    ),
-                    child: Text(
-                      tag,
-                      style: const TextStyle(
-                        color: AppColors.secondaryTextColor,
-                        fontSize: 11.0,
-                        fontFamily: 'poppins',
-                      ),
-                    ),
-                  )).toList(),
+                  runSpacing: 4.0,
+                  children: tags
+                      .map((tag) => Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF3F3FA),
+                              borderRadius: BorderRadius.circular(4.0),
+                            ),
+                            child: Text(
+                              tag,
+                              style: const TextStyle(
+                                color: AppColors.secondaryTextColor,
+                                fontSize: 11.0,
+                                fontFamily: 'poppins',
+                              ),
+                            ),
+                          ))
+                      .toList(),
                 ),
                 const SizedBox(height: 12.0),
 
@@ -191,7 +210,7 @@ class _WishlistCardState extends State<WishlistCard> {
                   children: [
                     RichText(
                       text: TextSpan(
-                        text: widget.price,
+                        text: price,
                         style: TextStyle(
                           color: AppColors.button,
                           fontSize: AppSizes.fontSizeLg + 1,
@@ -212,13 +231,16 @@ class _WishlistCardState extends State<WishlistCard> {
                       ),
                     ),
                     GestureDetector(
-                      onTap: widget.onViewDetailsTap ?? () => Get.to(() => PropertyDetailsScreen(
-                            title: widget.title,
-                            location: widget.location,
-                            price: widget.price,
-                            rating: widget.rating,
-                            image: widget.image,
-                          )),
+                      onTap: onViewDetailsTap ??
+                          () => Get.to(() => PropertyDetailsScreen(
+                                title: title,
+                                location: location,
+                                price: price,
+                                rating: rating,
+                                image: image,
+                                unitType: property?.propertyType ?? 'PG',
+                                property: property,
+                              )),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                         decoration: BoxDecoration(

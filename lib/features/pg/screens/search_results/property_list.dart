@@ -3,117 +3,127 @@ import 'package:get/get.dart';
 import 'package:renteasy_app/commons/widgets/app_bar/appbar.dart';
 import 'package:renteasy_app/commons/widgets/floating_action_button/floating_action_button.dart';
 import 'package:renteasy_app/commons/widgets/property_cards/property_card_vertical.dart';
+import 'package:renteasy_app/features/pg/controllers/property_controller.dart';
+import 'package:renteasy_app/features/pg/controllers/search_filter_controller.dart';
 import 'package:renteasy_app/features/pg/screens/filter/filter.dart';
-import 'package:renteasy_app/features/pg/screens/map_view/property_map.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
-import 'package:renteasy_app/utilities/constants/image_string.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
+import 'package:renteasy_app/utilities/helpers/map_helper.dart';
 
-class PropertyListScreen extends StatefulWidget {
-  const PropertyListScreen({super.key, this.searchQuery = 'Rajkot'});
+class PropertyListScreen extends StatelessWidget {
+  const PropertyListScreen({super.key, this.searchQuery = 'All'});
 
   final String searchQuery;
 
   @override
-  State<PropertyListScreen> createState() => _PropertyListScreenState();
-}
-
-class _PropertyListScreenState extends State<PropertyListScreen> {
-  final List<String> activeFilterTags = ['Price: Low to High ✕', 'Apartment', '2+ BHK'];
-
-  @override
   Widget build(BuildContext context) {
+    final propertyController = Get.put(PropertyController());
+    final filterController = Get.put(SearchFilterController());
+
+    // Set query if navigated from category chip / city card
+    if (searchQuery != 'Filtered Properties') {
+      filterController.searchQuery.value = searchQuery;
+    }
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: RAppBar(
         showBackArrow: true,
-        titleText: widget.searchQuery,
+        titleText: searchQuery,
         trailing: IconButton(
           icon: const Icon(Icons.tune, color: AppColors.button),
           onPressed: () => Get.to(() => const FilterScreen()),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(AppSizes.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Results Count
-              Text(
-                '128 properties found in ${widget.searchQuery}',
-                style: TextStyle(
-                  fontSize: AppSizes.fontSizeSm,
-                  color: AppColors.secondaryTextColor,
-                  fontFamily: 'poppins',
-                ),
-              ),
-              const SizedBox(height: 10.0),
+      body: Obx(() {
+        if (propertyController.isLoading.value) {
+          return const Center(child: CircularProgressIndicator(color: AppColors.button));
+        }
 
-              // Filter Summary Chips
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: activeFilterTags.map((tag) => Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
-                      decoration: BoxDecoration(
-                        color: tag.contains('Price') ? AppColors.button : const Color(0xFFF1F1F8),
-                        borderRadius: BorderRadius.circular(16.0),
-                      ),
-                      child: Text(
-                        tag,
-                        style: TextStyle(
-                          color: tag.contains('Price') ? Colors.white : AppColors.secondaryTextColor,
-                          fontSize: 11.0,
-                          fontFamily: 'poppins',
-                          fontWeight: FontWeight.w600,
-                        ),
+        final results = filterController.filteredProperties;
+
+        return SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.all(AppSizes.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Results Count & Sort Dropdown
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '${results.length} properties found',
+                      style: TextStyle(
+                        fontSize: AppSizes.fontSizeSm,
+                        color: AppColors.secondaryTextColor,
+                        fontFamily: 'poppins',
                       ),
                     ),
-                  )).toList(),
+                    DropdownButton<String>(
+                      value: filterController.selectedSortOption.value,
+                      underline: const SizedBox(),
+                      icon: const Icon(Icons.sort, size: 18, color: AppColors.button),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.button,
+                        fontFamily: 'poppins',
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'Price: Low to High', child: Text('Price: Low to High')),
+                        DropdownMenuItem(value: 'Price: High to Low', child: Text('Price: High to Low')),
+                        DropdownMenuItem(value: 'Highest Rating', child: Text('Highest Rating')),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) {
+                          filterController.selectedSortOption.value = val;
+                        }
+                      },
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 16.0),
+                const SizedBox(height: 12.0),
 
-              // Property List Cards
-              RPropertyCardVertical(
-                image: images.propertyHome1,
-                title: 'Modern 2BHK Apartment',
-                location: 'Kalawad Road, ${widget.searchQuery}',
-                price: '₹12,000',
-                rating: '4.8',
-                tags: const ['Wi-Fi', 'AC', 'Furnished'],
-              ),
-              const SizedBox(height: 16.0),
-
-              RPropertyCardVertical(
-                image: images.propertyHome2Living,
-                title: 'Cozy PG for Students',
-                location: 'Yagnik Road, ${widget.searchQuery}',
-                price: '₹8,500',
-                rating: '4.6',
-                tags: const ['High-speed Net', 'Meals'],
-              ),
-              const SizedBox(height: 16.0),
-
-              RPropertyCardVertical(
-                image: images.propertyHome3,
-                title: 'Elite Studio Loft',
-                location: 'Amin Marg, ${widget.searchQuery}',
-                price: '₹18,000',
-                rating: '4.9',
-                tags: const ['Cleaning', 'Parking'],
-              ),
-              const SizedBox(height: 24.0),
-            ],
+                if (results.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40.0),
+                    child: Center(
+                      child: Text(
+                        'No matching properties found.',
+                        style: TextStyle(color: AppColors.secondaryTextColor),
+                      ),
+                    ),
+                  )
+                else
+                  ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: results.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 16.0),
+                    itemBuilder: (context, index) {
+                      final prop = results[index];
+                      return RPropertyCardVertical(
+                        image: prop.heroImage,
+                        title: prop.title,
+                        location: prop.location,
+                        price: prop.formattedPrice,
+                        rating: prop.rating.toStringAsFixed(1),
+                        isFeatured: prop.isFeatured,
+                        tags: prop.amenities.take(3).toList(),
+                        property: prop,
+                      );
+                    },
+                  ),
+                const SizedBox(height: 24.0),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      }),
       floatingActionButton: RFloatingActionButton(
         heroTag: 'search_results_fab',
-        onPressed: () => Get.to(() => PropertyMapScreen(locationName: widget.searchQuery)),
+        onPressed: () => AppMapHelper.openGoogleMaps(query: searchQuery),
       ),
     );
   }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:renteasy_app/commons/widgets/app_bar/appbar.dart';
 import 'package:renteasy_app/features/authentication/screens/login/login.dart';
+import 'package:renteasy_app/features/pg/controllers/wishlist_controller.dart';
+import 'package:renteasy_app/features/pg/models/property_model.dart';
 import 'package:renteasy_app/features/pg/screens/book_visit/book_visit.dart';
 import 'package:renteasy_app/features/pg/screens/property_details/widgets/property_detail_amenities.dart';
 import 'package:renteasy_app/features/pg/screens/property_details/widgets/property_detail_gallery_preview.dart';
@@ -24,6 +26,7 @@ class PropertyDetailsScreen extends StatefulWidget {
     this.rating = '4.8',
     this.unitType = 'Apartment',
     this.image = images.propertyHome2,
+    this.property,
   });
 
   final String title;
@@ -32,6 +35,7 @@ class PropertyDetailsScreen extends StatefulWidget {
   final String rating;
   final String unitType;
   final String image;
+  final PropertyModel? property;
 
   @override
   State<PropertyDetailsScreen> createState() => _PropertyDetailsScreenState();
@@ -48,17 +52,25 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
         showBackArrow: true,
         titleText: 'Property Profile',
         action: [
-          IconButton(
-            icon: const Icon(Icons.share_outlined, color: AppColors.button),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: Icon(
-              isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: isFavorite ? Colors.red : AppColors.button,
-            ),
-            onPressed: () => setState(() => isFavorite = !isFavorite),
-          ),
+          widget.property != null
+              ? Obx(() {
+                  final wishlistController = Get.put(WishlistController());
+                  final isFav = wishlistController.isFavorite(widget.property!.propertyId);
+                  return IconButton(
+                    icon: Icon(
+                      isFav ? Icons.favorite : Icons.favorite_border,
+                      color: isFav ? Colors.red : AppColors.button,
+                    ),
+                    onPressed: () => wishlistController.toggleWishlist(widget.property!.propertyId),
+                  );
+                })
+              : IconButton(
+                  icon: Icon(
+                    isFavorite ? Icons.favorite : Icons.favorite_border,
+                    color: isFavorite ? Colors.red : AppColors.button,
+                  ),
+                  onPressed: () => setState(() => isFavorite = !isFavorite),
+                ),
           IconButton(
             icon: const Icon(Icons.logout_rounded, color: AppColors.button),
             onPressed: () {
@@ -81,8 +93,11 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Hero Photo Banner with Available status & 1/11 count
-              PropertyDetailHero(image: widget.image),
+              // Hero Photo Banner with Available status & photo count
+              PropertyDetailHero(
+                image: widget.image,
+                property: widget.property,
+              ),
               const SizedBox(height: 16.0),
 
               // Title & Rating
@@ -193,12 +208,12 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
               const SizedBox(height: 18.0),
 
               // 2x3 Key Features / Specs Grid
-              const PropertyDetailSpecs(),
+              PropertyDetailSpecs(property: widget.property),
               const SizedBox(height: 18.0),
 
               // Description Section
               Text(
-                'Luminous Living',
+                widget.property?.title ?? widget.title,
                 style: TextStyle(
                   fontSize: AppSizes.fontSizeMd,
                   fontWeight: FontWeight.bold,
@@ -209,7 +224,9 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
               const SizedBox(height: 6.0),
               RichText(
                 text: TextSpan(
-                  text: 'Experience unparalleled comfort in this bright and airy 2BHK. Nestled in the heart of Navrangpura, this home features floor-to-... ',
+                  text: widget.property?.description.isNotEmpty == true
+                      ? '${widget.property!.description} '
+                      : 'Experience unparalleled comfort in this bright and airy property. ',
                   style: TextStyle(
                     fontSize: AppSizes.fontSizeXs,
                     color: AppColors.secondaryTextColor,
@@ -230,23 +247,28 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
               const SizedBox(height: 18.0),
 
               // Amenities
-              const PropertyDetailAmenities(),
+              PropertyDetailAmenities(property: widget.property),
               const SizedBox(height: 18.0),
 
-              // Gallery Preview (Living room, kitchen, bedroom thumbnails)
-              const PropertyDetailGalleryPreview(),
+              // Gallery Preview
+              PropertyDetailGalleryPreview(property: widget.property),
               const SizedBox(height: 18.0),
 
               // Location with Map Preview
-              const PropertyDetailLocationCard(),
+              PropertyDetailLocationCard(property: widget.property),
               const SizedBox(height: 18.0),
 
               // Verified Owner Card
-              const PropertyDetailOwnerCard(),
+              PropertyDetailOwnerCard(
+                ownerId: widget.property?.ownerId ?? '',
+                name: widget.property?.ownerName ?? 'Owner',
+                phone: widget.property?.ownerPhone ?? '+91 98222 11111',
+                property: widget.property,
+              ),
               const SizedBox(height: 18.0),
 
               // Reviews Preview
-              const PropertyDetailReviewsPreview(),
+              PropertyDetailReviewsPreview(property: widget.property),
               const SizedBox(height: 32.0),
             ],
           ),
@@ -270,6 +292,8 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => Get.to(() => BookVisitScreen(
+                        propertyId: widget.property?.propertyId ?? '',
+                        ownerId: widget.property?.ownerId ?? '',
                         propertyTitle: widget.title,
                         propertyLocation: widget.location,
                         propertyPrice: widget.price,
@@ -296,10 +320,15 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => Get.to(() => RentalRequestFormScreen(
+                        propertyId: widget.property?.propertyId ?? '',
+                        ownerId: widget.property?.ownerId ?? '',
                         propertyTitle: widget.title,
                         propertyLocation: widget.location,
                         propertyPrice: '${widget.price}/mo',
                         propertyImage: widget.image,
+                        securityDeposit: widget.property != null
+                            ? '₹${widget.property!.securityDeposit.round()}'
+                            : '₹36,000',
                       )),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.button,

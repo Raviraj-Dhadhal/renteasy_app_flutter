@@ -1,24 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:renteasy_app/features/pg/controllers/pay_rent_controller.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 
-class PayRentPromoCode extends StatefulWidget {
+class PayRentPromoCode extends StatelessWidget {
   const PayRentPromoCode({super.key});
 
   @override
-  State<PayRentPromoCode> createState() => _PayRentPromoCodeState();
-}
-
-class _PayRentPromoCodeState extends State<PayRentPromoCode> {
-  final TextEditingController _codeController = TextEditingController();
-
-  @override
-  void dispose() {
-    _codeController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final controller = PayRentController.instance;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -45,9 +36,10 @@ class _PayRentPromoCodeState extends State<PayRentPromoCode> {
               const SizedBox(width: 12),
               Expanded(
                 child: TextField(
-                  controller: _codeController,
+                  controller: controller.promoController,
+                  textCapitalization: TextCapitalization.characters,
                   decoration: const InputDecoration(
-                    hintText: 'Enter coupon code',
+                    hintText: 'Enter coupon code (e.g. RENT10)',
                     hintStyle: TextStyle(
                       fontSize: 12.0,
                       color: Color(0xFF9E9EAF),
@@ -59,27 +51,63 @@ class _PayRentPromoCodeState extends State<PayRentPromoCode> {
                   ),
                 ),
               ),
-              ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.button,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                  padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10.0),
-                  elevation: 0,
-                ),
-                child: const Text(
-                  'Apply',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 12.0,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'poppins',
+              Obx(
+                () => ElevatedButton(
+                  onPressed: controller.isApplyingCoupon.value
+                      ? null
+                      : () => controller.applyPromoCode(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.button,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                    padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10.0),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    controller.isApplyingCoupon.value ? '...' : 'Apply',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12.0,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'poppins',
+                    ),
                   ),
                 ),
               ),
             ],
           ),
         ),
+        Obx(() {
+          if (controller.appliedCouponCode.value.isEmpty) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.only(top: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Applied: ${controller.appliedCouponCode.value} (${controller.discountPercent.value.toStringAsFixed(0)}% OFF)',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF16A34A),
+                    fontFamily: 'poppins',
+                  ),
+                ),
+                GestureDetector(
+                  onTap: controller.removePromoCode,
+                  child: const Text(
+                    'Remove',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.error,
+                      fontFamily: 'poppins',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
       ],
     );
   }

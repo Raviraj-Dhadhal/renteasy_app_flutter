@@ -1,25 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:renteasy_app/commons/style/button_styles.dart';
-import 'package:renteasy_app/features/authentication/screens/sign_up/verify_email.dart';
+import 'package:renteasy_app/features/authentication/controllers/signup_controller.dart';
 import 'package:renteasy_app/features/authentication/screens/sign_up/widgets/terms_and_conditions_checkbox.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
 import 'package:renteasy_app/utilities/constants/text_strings.dart';
 import 'package:renteasy_app/utilities/validators/validation.dart';
 
 class AppSignUpForm extends StatelessWidget {
-  AppSignUpForm({super.key});
-
-  final formKey = GlobalKey<FormState>();
+  const AppSignUpForm({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(SignUpController());
+
     return Form(
-      key: formKey,
+      key: controller.signUpFormKey,
       child: Column(
         children: [
           // Full Name
           TextFormField(
+            controller: controller.fullName,
             validator: AppValidators.validatorFullName,
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.person_outline),
@@ -33,6 +34,7 @@ class AppSignUpForm extends StatelessWidget {
 
           // Email Address
           TextFormField(
+            controller: controller.email,
             validator: AppValidators.validateEmail,
             keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(
@@ -47,6 +49,7 @@ class AppSignUpForm extends StatelessWidget {
 
           // Phone Number
           TextFormField(
+            controller: controller.phoneNumber,
             validator: AppValidators.validatePhoneNumber,
             keyboardType: TextInputType.phone,
             decoration: InputDecoration(
@@ -60,30 +63,46 @@ class AppSignUpForm extends StatelessWidget {
           SizedBox(height: AppSizes.spaceBtwInputFields),
 
           // Password
-          TextFormField(
-            obscureText: true,
-            validator: AppValidators.validatePassword,
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.lock_outline),
-              hintText: AppTexts.password,
-              suffixIcon: const Icon(Icons.remove_red_eye),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+          Obx(
+            () => TextFormField(
+              controller: controller.password,
+              obscureText: controller.hidePassword.value,
+              validator: AppValidators.validatePassword,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.lock_outline),
+                hintText: AppTexts.password,
+                suffixIcon: IconButton(
+                  onPressed: () => controller.hidePassword.value = !controller.hidePassword.value,
+                  icon: Icon(
+                    controller.hidePassword.value ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  ),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+                ),
               ),
             ),
           ),
           SizedBox(height: AppSizes.spaceBtwInputFields),
 
           // Confirm Password
-          TextFormField(
-            obscureText: true,
-            validator: AppValidators.validateConfirmPassword,
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.lock_reset),
-              hintText: AppTexts.confirmPassword,
-              suffixIcon: const Icon(Icons.remove_red_eye),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+          Obx(
+            () => TextFormField(
+              controller: controller.confirmPassword,
+              obscureText: controller.hideConfirmPassword.value,
+              validator: (value) => AppValidators.validateConfirmPassword(value, controller.password.text),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.lock_reset),
+                hintText: AppTexts.confirmPassword,
+                suffixIcon: IconButton(
+                  onPressed: () => controller.hideConfirmPassword.value = !controller.hideConfirmPassword.value,
+                  icon: Icon(
+                    controller.hideConfirmPassword.value ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  ),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+                ),
               ),
             ),
           ),
@@ -97,11 +116,7 @@ class AppSignUpForm extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {
-                if (formKey.currentState!.validate()) {
-                  Get.to(() => const VerifyEmailScreen());
-                }
-              },
+              onPressed: () => controller.signup(),
               style: AppButtonStyles.primaryButton,
               child: Text(
                 AppTexts.createAccount,

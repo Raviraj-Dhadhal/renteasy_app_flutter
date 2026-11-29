@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:renteasy_app/commons/widgets/app_bar/appbar.dart';
+import 'package:renteasy_app/data/repositories/authentication/authentication_repository.dart';
 import 'package:renteasy_app/features/pg/screens/profile/edit_profile/edit_profile.dart';
 import 'package:renteasy_app/features/pg/screens/profile/widgets/profile_activity_menu.dart';
 import 'package:renteasy_app/features/pg/screens/profile/widgets/profile_header_card.dart';
 import 'package:renteasy_app/features/pg/screens/profile/widgets/profile_settings_menu.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
-import 'package:renteasy_app/features/authentication/screens/login/login.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -34,7 +34,7 @@ class ProfileScreen extends StatelessWidget {
                 textCancel: 'Cancel',
                 confirmTextColor: Colors.white,
                 buttonColor: AppColors.error,
-                onConfirm: () => Get.offAll(() => LoginScreen()),
+                onConfirm: () => AuthenticationRepository.instance.logout(),
               );
             },
           ),

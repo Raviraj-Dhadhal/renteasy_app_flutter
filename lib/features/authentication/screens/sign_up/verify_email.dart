@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:renteasy_app/commons/style/button_styles.dart';
-import 'package:renteasy_app/commons/style/spacing_styles.dart';
 import 'package:renteasy_app/commons/widgets/success_screen/success_screen.dart';
 import 'package:renteasy_app/features/authentication/screens/login/login.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
@@ -9,7 +8,9 @@ import 'package:renteasy_app/utilities/constants/sizes.dart';
 import 'package:renteasy_app/utilities/constants/text_strings.dart';
 
 class VerifyEmailScreen extends StatelessWidget {
-  const VerifyEmailScreen({super.key});
+  const VerifyEmailScreen({super.key, this.email});
+
+  final String? email;
 
   @override
   Widget build(BuildContext context) {
@@ -35,8 +36,8 @@ class VerifyEmailScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.all(AppSizes.defaultSpace),
-            child: Container(
-              padding: EdgeInsets.all(AppSizes.defaultSpace),
+          child: Container(
+            padding: EdgeInsets.all(AppSizes.defaultSpace),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
@@ -46,28 +47,24 @@ class VerifyEmailScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const SizedBox(height: 10),
-
-                // Shield Icon Badge
                 Container(
                   width: 70,
                   height: 70,
                   decoration: BoxDecoration(
-                    color: AppColors.button.withOpacity(0.1),
+                    color: AppColors.button.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
                     child: Icon(
-                      Icons.shield_outlined,
+                      Icons.mark_email_read_outlined,
                       size: 36,
                       color: AppColors.button,
                     ),
                   ),
                 ),
                 const SizedBox(height: 24),
-
-                // Title
                 Text(
-                  AppTexts.verifyIdentity,
+                  AppTexts.confirmEmail,
                   style: TextStyle(
                     fontSize: AppSizes.fontSizeCustom + 2,
                     fontWeight: FontWeight.bold,
@@ -77,10 +74,18 @@ class VerifyEmailScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 10),
-
-                // Subtitle
                 Text(
-                  AppTexts.verifyIdentitySubtitle,
+                  email ?? '',
+                  style: TextStyle(
+                    fontSize: AppSizes.fontSizeSm,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primaryTextColor,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  AppTexts.confirmEmailSubtitle,
                   style: TextStyle(
                     fontSize: AppSizes.fontSizeSm,
                     color: AppColors.secondaryTextColor,
@@ -88,61 +93,7 @@ class VerifyEmailScreen extends StatelessWidget {
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 28),
-
-                // 6 OTP Circular Bubble Fields
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(
-                    6,
-                    (index) => Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.button.withOpacity(0.5),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Center(
-                        child: Text(
-                          '',
-                          style: TextStyle(
-                            fontSize: AppSizes.fontSizeLg,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primaryTextColor,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 28),
-
-                // Resend OTP Section
-                Text(
-                  AppTexts.didntReceiveCode,
-                  style: TextStyle(
-                    color: AppColors.secondaryTextColor,
-                    fontSize: AppSizes.fontSizeSm,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                GestureDetector(
-                  onTap: () {},
-                  child: Text(
-                    AppTexts.resendOTP,
-                    style: TextStyle(
-                      color: AppColors.button,
-                      fontSize: AppSizes.fontSizeSm,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
                 const SizedBox(height: 32),
-
-                // Verify OTP Button
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -157,12 +108,11 @@ class VerifyEmailScreen extends StatelessWidget {
                     },
                     style: AppButtonStyles.primaryButton,
                     child: Text(
-                      AppTexts.verifyOTP,
+                      'Continue',
                       style: TextStyle(fontSize: AppSizes.fontSizeLg),
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
               ],
             ),
           ),

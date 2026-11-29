@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:renteasy_app/commons/widgets/app_bar/appbar.dart';
 import 'package:renteasy_app/commons/widgets/floating_action_button/floating_action_button.dart';
-import 'package:renteasy_app/features/pg/screens/search_results/property_list.dart';
+import 'package:renteasy_app/features/pg/controllers/wishlist_controller.dart';
 import 'package:renteasy_app/features/pg/screens/wishlist/widgets/wishlist_card.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
-import 'package:renteasy_app/utilities/constants/image_string.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
 
 class WishlistScreen extends StatelessWidget {
@@ -13,6 +12,8 @@ class WishlistScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(WishlistController());
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: RAppBar(
@@ -23,7 +24,11 @@ class WishlistScreen extends StatelessWidget {
           children: [
             Text(
               'Wishlist',
-              style: Theme.of(context).textTheme.headlineSmall!.apply(color: AppColors.primaryTextColor).copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineSmall!
+                  .apply(color: AppColors.primaryTextColor)
+                  .copyWith(fontWeight: FontWeight.bold),
             ),
             const Text(
               'Your saved properties',
@@ -36,50 +41,64 @@ class WishlistScreen extends StatelessWidget {
           ],
         ),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
+      body: Obx(() {
+        final favorites = controller.favoriteProperties;
+
+        if (favorites.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: EdgeInsets.all(AppSizes.defaultSpace),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(Icons.favorite_border_rounded, size: 64, color: AppColors.button),
+                  SizedBox(height: 16),
+                  Text(
+                    'Your Wishlist is Empty',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'poppins',
+                      color: AppColors.primaryTextColor,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Tap the heart icon on any PG or flat to save it here.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.secondaryTextColor,
+                      fontFamily: 'poppins',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return ListView.separated(
           padding: EdgeInsets.all(AppSizes.md),
-          child: Column(
-            children: [
-              WishlistCard(
-                image: images.propertyHome1,
-                title: 'Skyline Modern Studio',
-                location: 'Ahmedabad, Gujarat',
-                price: '₹25,000',
-                rating: '4.8',
-                reviewCount: '120',
-                tags: const ['1 BHK', '2 Baths', 'Furnished'],
-                onViewDetailsTap: () => Get.to(() => const PropertyListScreen(searchQuery: 'Skyline Modern Studio')),
-              ),
-              const SizedBox(height: 16.0),
-
-              WishlistCard(
-                image: images.propertyHome2,
-                title: 'Luxury Zen Apartment',
-                location: 'Gandhinagar, Gujarat',
-                price: '₹35,000',
-                rating: '4.9',
-                reviewCount: '85',
-                tags: const ['2 BHK', '2 Baths', 'Luxury'],
-                onViewDetailsTap: () => Get.to(() => const PropertyListScreen(searchQuery: 'Luxury Zen Apartment')),
-              ),
-              const SizedBox(height: 16.0),
-
-              WishlistCard(
-                image: images.propertyBedroom,
-                title: 'Urban Loft Studio',
-                location: 'Satellite, Ahmedabad',
-                price: '₹18,500',
-                rating: '4.7',
-                reviewCount: '210',
-                tags: const ['1 RK', '1 Bath', 'Minimalist'],
-                onViewDetailsTap: () => Get.to(() => const PropertyListScreen(searchQuery: 'Urban Loft Studio')),
-              ),
-              const SizedBox(height: 32.0),
-            ],
-          ),
-        ),
-      ),
+          itemCount: favorites.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 16.0),
+          itemBuilder: (context, index) {
+            final prop = favorites[index];
+            return WishlistCard(
+              image: prop.heroImage,
+              title: prop.title,
+              location: prop.location,
+              price: prop.formattedPrice,
+              rating: prop.rating.toStringAsFixed(1),
+              reviewCount: '${prop.bedrooms} Bed',
+              tags: prop.amenities.take(3).toList(),
+              property: prop,
+              isFavorite: true,
+              onFavoriteTap: () => controller.toggleWishlist(prop.propertyId),
+            );
+          },
+        );
+      }),
       floatingActionButton: const RFloatingActionButton(heroTag: 'wishlist_fab'),
     );
   }

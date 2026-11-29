@@ -1,7 +1,7 @@
 plugins {
     id("com.android.application")
-    // START: FlutterFire Configuration (Temporarily commented out so the app runs smoothly without requiring google-services.json)
-    // id("com.google.gms.google-services")
+    // START: FlutterFire Configuration
+    id("com.google.gms.google-services")
     // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:renteasy_app/features/pg/screens/book_visit/book_visit.dart';
+import 'package:renteasy_app/features/pg/screens/book_visit/my_visits.dart';
 import 'package:renteasy_app/features/pg/screens/rent_agreement/rent_agreement.dart';
 import 'package:renteasy_app/features/pg/screens/rent_pay/pay_rent.dart';
-import 'package:renteasy_app/features/pg/screens/rental_request/review_rental_request.dart';
-import 'package:renteasy_app/features/pg/screens/reviews/reviews_screen.dart';
+import 'package:renteasy_app/features/pg/screens/rental_request/my_rental_requests.dart';
+import 'package:renteasy_app/features/pg/screens/reviews/my_reviews.dart';
 import 'package:renteasy_app/features/pg/screens/wishlist/wishlist.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
@@ -39,7 +39,7 @@ class ProfileActivityMenu extends StatelessWidget {
               _buildMenuItem(
                 icon: Icons.calendar_month_outlined,
                 title: 'Book Visit',
-                onTap: () => Get.to(() => const BookVisitScreen()),
+                onTap: () => Get.to(() => const MyVisitsScreen()),
               ),
               _buildDivider(),
               _buildMenuItem(
@@ -51,7 +51,7 @@ class ProfileActivityMenu extends StatelessWidget {
               _buildMenuItem(
                 icon: Icons.assignment_outlined,
                 title: 'Rental Request',
-                onTap: () => Get.to(() => const ReviewRentalRequestScreen()),
+                onTap: () => Get.to(() => const MyRentalRequestsScreen()),
               ),
               _buildDivider(),
               _buildMenuItem(
@@ -69,7 +69,7 @@ class ProfileActivityMenu extends StatelessWidget {
               _buildMenuItem(
                 icon: Icons.star_border_rounded,
                 title: 'Reviews',
-                onTap: () => Get.to(() => const ReviewsScreen()),
+                onTap: () => Get.to(() => const MyReviewsScreen()),
               ),
             ],
           ),

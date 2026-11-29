@@ -48,18 +48,31 @@ class RPropertyCardHorizontal extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12.0),
-                  child: Image.asset(
-                    image,
-                    width: 76,
-                    height: 76,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      width: 76,
-                      height: 76,
-                      color: const Color(0xFFF3F3FA),
-                      child: const Icon(Icons.home, color: AppColors.grey),
-                    ),
-                  ),
+                  child: image.startsWith('http')
+                      ? Image.network(
+                          image,
+                          width: 76,
+                          height: 76,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Container(
+                            width: 76,
+                            height: 76,
+                            color: const Color(0xFFF3F3FA),
+                            child: const Icon(Icons.home, color: AppColors.grey),
+                          ),
+                        )
+                      : Image.asset(
+                          image,
+                          width: 76,
+                          height: 76,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Container(
+                            width: 76,
+                            height: 76,
+                            color: const Color(0xFFF3F3FA),
+                            child: const Icon(Icons.home, color: AppColors.grey),
+                          ),
+                        ),
                 ),
                 if (rating != null)
                   Positioned(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:renteasy_app/commons/style/button_styles.dart';
 import 'package:renteasy_app/commons/widgets/app_bar/appbar.dart';
+import 'package:renteasy_app/features/pg/controllers/search_filter_controller.dart';
 import 'package:renteasy_app/features/pg/screens/filter/widgets/filter_amenities.dart';
 import 'package:renteasy_app/features/pg/screens/filter/widgets/filter_budget_slider.dart';
 import 'package:renteasy_app/features/pg/screens/filter/widgets/filter_property_type.dart';
@@ -9,12 +10,15 @@ import 'package:renteasy_app/features/pg/screens/filter/widgets/filter_room_type
 import 'package:renteasy_app/features/pg/screens/search_results/property_list.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
+import 'package:renteasy_app/utilities/popups/loaders.dart';
 
 class FilterScreen extends StatelessWidget {
   const FilterScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(SearchFilterController());
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: RAppBar(
@@ -22,8 +26,12 @@ class FilterScreen extends StatelessWidget {
         titleText: 'Filters',
         trailing: TextButton(
           onPressed: () {
-            // Reset filter logic
-            Get.snackbar('Reset', 'Filters reset to default', snackPosition: SnackPosition.BOTTOM);
+            controller.resetFilters();
+            AppLoaders.successSnackBar(
+              title: 'Reset',
+              message: 'Filters reset to default',
+              duration: 2,
+            );
           },
           child: const Text(
             'Reset',
@@ -54,7 +62,7 @@ class FilterScreen extends StatelessWidget {
               const FilterRoomType(),
               SizedBox(height: AppSizes.spaceBtwSections),
 
-              // Amenities, Availability & Distance
+              // Amenities
               const FilterAmenities(),
               SizedBox(height: AppSizes.spaceBtwSections),
             ],
@@ -74,12 +82,17 @@ class FilterScreen extends StatelessWidget {
           ],
         ),
         child: SafeArea(
-          child: ElevatedButton(
-            onPressed: () => Get.to(() => const PropertyListScreen(searchQuery: 'Filtered Properties')),
-            style: AppButtonStyles.primaryButton,
-            child: const Text(
-              'Show 128 Properties',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, fontFamily: 'poppins'),
+          child: Obx(
+            () => ElevatedButton(
+              onPressed: () {
+                controller.searchQuery.value = '';
+                Get.to(() => const PropertyListScreen(searchQuery: 'Filtered Properties'));
+              },
+              style: AppButtonStyles.primaryButton,
+              child: Text(
+                'Show ${controller.filteredProperties.length} Properties',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, fontFamily: 'poppins'),
+              ),
             ),
           ),
         ),

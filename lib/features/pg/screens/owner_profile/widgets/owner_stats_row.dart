@@ -2,16 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:renteasy_app/utilities/constants/colors.dart';
 
 class OwnerStatsRow extends StatelessWidget {
-  const OwnerStatsRow({super.key});
+  const OwnerStatsRow({
+    super.key,
+    this.totalProperties = '0',
+    this.activeListings = '0',
+    this.locationsCount = '0',
+  });
+
+  final String totalProperties;
+  final String activeListings;
+  final String locationsCount;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        _buildStatCircle('12', 'Total Properties'),
-        _buildStatCircle('8', 'Active Listings'),
-        _buildStatCircle('45', 'Properties Rented'),
+        _buildStatCircle(totalProperties, 'Total Properties'),
+        _buildStatCircle(activeListings, 'Active Listings'),
+        _buildStatCircle(locationsCount, 'Locations'),
       ],
     );
   }

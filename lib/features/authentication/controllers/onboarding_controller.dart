@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart'; //GetxController
+import 'package:get_storage/get_storage.dart';
 import 'package:renteasy_app/features/authentication/screens/login/login.dart';
 
 class OnBoardingController extends GetxController{
@@ -22,7 +24,17 @@ class OnBoardingController extends GetxController{
   // Update current index & jump to next page
   void nextPage(){
     if (currentPageIndex.value == 2){
-      Get.offAll(LoginScreen());
+      final storage = GetStorage();
+      if (kDebugMode) {
+        print('================ GET STORAGE Next Button ================');
+        print(storage.read('isFirstTime'));
+      }
+      storage.write('isFirstTime', false);
+      if (kDebugMode) {
+        print('================ GET STORAGE Next Button ================');
+        print(storage.read('isFirstTime'));
+      }
+      Get.offAll(() => const LoginScreen());
     }
     else{
       int page = currentPageIndex.value + 1;
@@ -32,7 +44,9 @@ class OnBoardingController extends GetxController{
 
   // Update current index & jump to last page
   void skipPage(){
-    Get.to(LoginScreen());
+    final storage = GetStorage();
+    storage.write('isFirstTime', false);
+    Get.offAll(() => const LoginScreen());
   }
 
 }

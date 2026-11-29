@@ -13,6 +13,7 @@ class NearbyPropertyTile extends StatelessWidget {
     required this.location,
     required this.price,
     required this.rating,
+    this.onTap,
   });
 
   final String image;
@@ -21,11 +22,12 @@ class NearbyPropertyTile extends StatelessWidget {
   final String location;
   final String price;
   final String rating;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => Get.to(() => PropertyListScreen(searchQuery: title)),
+      onTap: onTap ?? () => Get.to(() => PropertyListScreen(searchQuery: title)),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(12.0),
@@ -41,18 +43,31 @@ class NearbyPropertyTile extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14.0),
-                  child: Image.asset(
-                    image,
-                    width: 84,
-                    height: 84,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      width: 84,
-                      height: 84,
-                      color: const Color(0xFFE5E7EB),
-                      child: const Icon(Icons.home, color: AppColors.grey),
-                    ),
-                  ),
+                  child: image.startsWith('http')
+                      ? Image.network(
+                          image,
+                          width: 84,
+                          height: 84,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Container(
+                            width: 84,
+                            height: 84,
+                            color: const Color(0xFFE5E7EB),
+                            child: const Icon(Icons.home, color: AppColors.grey),
+                          ),
+                        )
+                      : Image.asset(
+                          image,
+                          width: 84,
+                          height: 84,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Container(
+                            width: 84,
+                            height: 84,
+                            color: const Color(0xFFE5E7EB),
+                            child: const Icon(Icons.home, color: AppColors.grey),
+                          ),
+                        ),
                 ),
                 Positioned(
                   top: 4,

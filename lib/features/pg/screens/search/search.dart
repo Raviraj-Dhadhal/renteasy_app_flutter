@@ -5,6 +5,7 @@ import 'package:renteasy_app/commons/widgets/app_bar/appbar.dart';
 import 'package:renteasy_app/commons/widgets/chips/filter_chip_pill.dart';
 import 'package:renteasy_app/commons/widgets/search_bar/search_container.dart';
 import 'package:renteasy_app/commons/widgets/texts/section_heading.dart';
+import 'package:renteasy_app/features/pg/controllers/search_filter_controller.dart';
 import 'package:renteasy_app/features/pg/screens/filter/filter.dart';
 import 'package:renteasy_app/features/pg/screens/search/widgets/search_popular_grid.dart';
 import 'package:renteasy_app/features/pg/screens/search/widgets/search_recent_list.dart';
@@ -12,26 +13,14 @@ import 'package:renteasy_app/features/pg/screens/search_results/property_list.da
 import 'package:renteasy_app/utilities/constants/colors.dart';
 import 'package:renteasy_app/utilities/constants/sizes.dart';
 
-class SearchScreen extends StatefulWidget {
+class SearchScreen extends StatelessWidget {
   const SearchScreen({super.key});
 
   @override
-  State<SearchScreen> createState() => _SearchScreenState();
-}
-
-class _SearchScreenState extends State<SearchScreen> {
-  final TextEditingController searchController = TextEditingController();
-  final List<String> quickFilters = ['Flat', 'PG', 'Room', 'Roommate'];
-  int selectedQuickFilter = 0;
-
-  @override
-  void dispose() {
-    searchController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final controller = Get.put(SearchFilterController());
+    final List<String> quickFilters = ['All', 'Flat', 'PG', 'Hostel', 'Studio', 'Co-Living'];
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: RAppBar(
@@ -52,7 +41,7 @@ class _SearchScreenState extends State<SearchScreen> {
               RSearchContainer(
                 readOnly: false,
                 text: 'Search by city, area, or property name',
-                controller: searchController,
+                controller: controller.searchText,
               ),
               SizedBox(height: AppSizes.spaceBtwSections),
 
@@ -69,17 +58,22 @@ class _SearchScreenState extends State<SearchScreen> {
               const SizedBox(height: 12.0),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: List.generate(
-                    quickFilters.length,
-                    (index) => Padding(
-                      padding: const EdgeInsets.only(right: 8.0),
-                      child: RFilterChipPill(
-                        label: quickFilters[index],
-                        isSelected: selectedQuickFilter == index,
-                        onTap: () => setState(() => selectedQuickFilter = index),
-                      ),
-                    ),
+                child: Obx(
+                  () => Row(
+                    children: quickFilters.map((type) {
+                      final isSelected = (type == 'All' && controller.selectedPropertyType.value.isEmpty) ||
+                          controller.selectedPropertyType.value == type;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8.0),
+                        child: RFilterChipPill(
+                          label: type,
+                          isSelected: isSelected,
+                          onTap: () {
+                            controller.selectedPropertyType.value = type == 'All' ? '' : type;
+                          },
+                        ),
+                      );
+                    }).toList(),
                   ),
                 ),
               ),
@@ -103,8 +97,14 @@ class _SearchScreenState extends State<SearchScreen> {
         child: SafeArea(
           child: ElevatedButton.icon(
             onPressed: () {
-              final query = searchController.text.trim().isEmpty ? 'Rajkot' : searchController.text.trim();
-              Get.to(() => PropertyListScreen(searchQuery: query));
+              final query = controller.searchText.text.trim();
+              controller.searchQuery.value = query;
+              if (query.isNotEmpty) {
+                controller.addRecentSearch(query);
+              }
+              Get.to(() => PropertyListScreen(
+                    searchQuery: query.isEmpty ? 'All' : query,
+                  ));
             },
             icon: const Icon(Icons.search, color: Colors.white),
             label: const Text(
