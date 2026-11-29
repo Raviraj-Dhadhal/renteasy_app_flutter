@@ -105,11 +105,4 @@ class LoginController extends GetxController {
       AppLoaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
     }
   }
-
-  @override
-  void onClose() {
-    email.dispose();
-    password.dispose();
-    super.onClose();
-  }
 }
