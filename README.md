@@ -1,148 +1,125 @@
-🏠 RentEasy – Smart Property & PG Rental Management System
 
-<p align="center">
-<b>Find Your Space. Find Your People. Rent with Confidence.</b>
-</p>
+# 🏠 RentEasy
 
-<p align="center">
-A smart rental platform designed to simplify property discovery, property management, and roommate finding.
-</p>
+### Find Your Space. Find Your People. Rent with Confidence.
 
-📌 About the Project
+**RentEasy** is a smart rental property management platform built with Flutter and Firebase. It connects tenants, property owners, and administrators in one ecosystem, making property discovery, rental management, and roommate finding easier and more reliable.
 
-RentEasy is a Flutter-based Property and PG Rental Management System developed as a college group project.
+---
 
-Finding a suitable rental property can be difficult, especially for students and working professionals moving to a new city. People often struggle with unreliable property information, fake reviews, unorganized rental processes, difficulty finding roommates, and poor communication between tenants and property owners.
+## 📌 About The Project
 
-RentEasy aims to solve these problems by bringing tenants, property owners, and administrators together through a centralized rental management ecosystem.
+Finding a suitable rental property is not always easy. Tenants often face problems like fake property listings, misleading reviews, difficulty finding roommates, and a lack of proper communication with property owners.
 
-The platform provides multiple user roles with dedicated functionality:
+RentEasy aims to solve these problems through a centralized digital platform where:
 
-Tenant: Discover properties, find roommates, book visits, submit rental requests, and share reviews.
-Property Owner: Manage rental properties, handle tenant requests, and manage property-related information.
-Admin: Monitor platform activities, manage property approvals, oversee users, and maintain platform quality.
+- Tenants can discover and rent properties.
+- Property owners can list and manage their properties.
+- Users can find suitable roommates.
+- Tenants can share reviews and experiences.
+- Admins can monitor activities and manage fake or suspicious reviews.
 
-The different applications work with a shared Firebase backend to keep information synchronized.
+The project consists of three applications working together through a shared Firebase backend.
 
-🎯 Problems We Solve
+---
 
-RentEasy focuses on solving common problems in the rental industry:
+## ✨ Key Features
 
-Problem	RentEasy Solution
-Difficulty finding rental properties	Centralized property and PG listings
-Unreliable property information	Property approval and administrative oversight
-Fake or misleading reviews	Review monitoring and moderation
-Difficulty finding roommates	Dedicated roommate discovery
-Manual rental management	Digital property and tenant management
-Unorganized property visits	Online visit scheduling
-Complicated rental requests	Digital rental request system
-Poor communication	Direct owner contact and support system
-✨ Key Features
-👤 1. Tenant Application
-Secure registration and login.
-Email/password and Google authentication.
-Browse available PGs, flats, hostels, and rental properties.
-Search properties by location and other criteria.
-Advanced property filters:
-Budget
-Property type
-Gender preference
-Room type
-Amenities
-View property details and image galleries.
-Save favorite properties to a wishlist.
-Schedule property visits.
-Submit rental applications.
-View approved rental agreements.
-View rent details and available promo coupons.
-UPI payment instructions.
-Find compatible roommates.
-Submit and read property reviews.
-View property locations using Google Maps.
-Manage profile and contact support.
-🏢 2. Property Owner Application
-Add and manage rental property listings.
-Maintain property information and details.
-Manage property availability.
-View tenant visit requests.
-Handle rental applications.
-Approve or reject tenant requests.
-Manage property-related information.
-🛡️ 3. Admin Application
-Monitor overall platform activities.
-Manage tenant and property owner information.
-Review and approve property listings.
-Monitor property reviews.
-Identify and handle suspicious or fake reviews.
-Manage support requests.
-Maintain platform quality and reliability.
-🤝 4. Roommate Finder
+### 👤 Tenant Application
 
-Finding a flat is only one part of the problem. Finding the right person to share it with can be equally challenging.
+- Secure user registration and login.
+- Google Sign-In authentication.
+- Browse PGs, flats, hostels, and rental properties.
+- Search and filter properties based on budget, location, and preferences.
+- View detailed property information and images.
+- Add properties to favorites.
+- Schedule property visits.
+- Submit rental requests.
+- View rental agreements and rent details.
+- Find potential roommates.
+- Write and read property reviews.
+- View property locations using Google Maps.
+- Manage personal profiles.
+- Contact support.
 
-RentEasy includes a roommate discovery feature that helps tenants:
+### 🏢 Owner Application
 
-Discover other users looking for accommodation.
-Find potential roommates based on relevant profile information.
-Filter roommate profiles.
-Connect with potential roommates.
-🛠️ Technology Stack
-Technology	Purpose
-Flutter	Cross-platform application development
-Dart	Application programming language
-Firebase Authentication	User authentication
-Cloud Firestore	Real-time cloud database
-GetX	State management, navigation, and dependency injection
-GetStorage	Local key-value storage
-Google Sign-In	Social authentication
-Image Picker	Selecting profile images
-URL Launcher	Google Maps and external communication
-Connectivity Plus	Network connectivity monitoring
-🏗️ Application Architecture
+- Owner registration and login.
+- Add new rental properties.
+- Update and delete property listings.
+- Manage property details and availability.
+- View tenant visit requests.
+- Accept or reject rental applications.
+- Manage rental-related information.
 
-RentEasy follows a feature-oriented architecture with separation between UI, controllers, and repositories.
+### 🛡️ Admin Application
 
-Application flow:
+- Monitor overall platform activities.
+- Manage tenant and owner accounts.
+- Review and approve property listings.
+- Monitor user reviews.
+- Identify and manage fake or suspicious reviews.
+- Handle user complaints and support requests.
+- Maintain platform quality and reliability.
 
-text
-              RentEasy Ecosystem
-                      |
-          Shared Firebase Backend
-                      |
-        +-------------+-------------+
-        |             |             |
-      Tenant        Owner         Admin
-        App           App           App
-        |             |             |
-        +-------------+-------------+
-                      |
-               Cloud Firestore
-                      |
-          Real-Time Data Synchronization
+### 🤝 Roommate Finder
 
+- Discover users looking for roommates.
+- Find potential roommates based on preferences.
+- Explore roommate profiles.
+- Connect with people looking for shared accommodation.
 
-Tenant application data flow:
+---
 
-text
-UI / Screens
-     |
-     v
-GetX Controllers
-     |
-     v
-Repository Layer
-     |
-     v
-Firebase Services
-     |
-     v
-Cloud Firestore
+## 🛠️ Tech Stack
 
-📂 Project Structure
+| Technology | Purpose |
+|---|---|
+| Flutter | Cross-platform UI development |
+| Dart | Programming language |
+| Firebase Authentication | User authentication |
+| Cloud Firestore | Database |
+| GetX | State management and navigation |
+| GetStorage | Local data storage |
+| Google Sign-In | Social authentication |
+| Image Picker | Image selection |
+| Google Maps | Property location |
+| URL Launcher | Opening external links |
 
-The tenant application follows a feature-first structure.
+---
 
-text
+## 🏗️ System Architecture
+
+RentEasy uses a centralized backend architecture where all three applications communicate with a shared Firebase backend.
+
+```text
+                  RENTEASY
+                     |
+          +----------+----------+
+          |          |          |
+        Tenant      Owner      Admin
+         App         App        App
+          |          |          |
+          +----------+----------+
+                     |
+               FIREBASE
+                     |
+          +----------+----------+
+          |                     |
+     Authentication       Cloud Firestore
+          |                     |
+          +----------+----------+
+                     |
+             Shared Application Data
+```
+
+---
+
+## 📂 Project Structure
+
+The Flutter tenant application follows a feature-based architecture.
+
+```text
 lib/
 │
 ├── main.dart
@@ -184,94 +161,119 @@ lib/
     ├── helpers/
     ├── popups/
     └── validators/
+```
 
-🚀 Getting Started
+---
+
+## 🚀 Installation & Setup
 
 Follow these steps to run the Tenant application locally.
 
-Prerequisites
-Flutter SDK
-Dart SDK
-Android Studio or VS Code
-Firebase account
-Git
-1. Clone the Repository
-bash
+### Prerequisites
+
+- Flutter SDK
+- Dart SDK
+- Android Studio or VS Code
+- Firebase account
+- Git
+
+### 1. Clone the Repository
+
+```bash
 git clone https://github.com/Raviraj-Dhadhal/renteasy_app_flutter.git
+```
 
-2. Navigate to the Project
-bash
+### 2. Navigate to the Project
+
+```bash
 cd renteasy_app_flutter
+```
 
-3. Install Dependencies
-bash
+### 3. Install Dependencies
+
+```bash
 flutter pub get
+```
 
-4. Configure Firebase
+### 4. Configure Firebase
 
-Configure Firebase for your Flutter application using FlutterFire CLI.
+Install FlutterFire CLI:
 
-bash
+```bash
 dart pub global activate flutterfire_cli
+```
+
+Configure Firebase:
+
+```bash
 flutterfire configure
+```
 
+Make sure Firebase Authentication and Cloud Firestore are enabled in your Firebase project.
 
-Ensure Firebase Authentication and Cloud Firestore are enabled and configured correctly.
+### 5. Run the Application
 
-The generated Firebase configuration must be available to the application.
-
-5. Run the Application
-bash
+```bash
 flutter run
+```
 
-🔐 Security & Data Management
-Firebase Authentication handles user authentication.
-Cloud Firestore stores and synchronizes application data.
-Property approval workflows help prevent unapproved listings from appearing to tenants.
-Input validation helps prevent invalid submissions.
-Role-based application workflows separate tenant, owner, and admin responsibilities.
+---
 
-Firebase security rules should enforce the appropriate permissions for each role.
+## 🔐 Security & Reliability
 
-🎓 Project Objectives
+- Firebase Authentication for secure user authentication.
+- Role-based access for different application users.
+- Property approval workflows.
+- Review monitoring and moderation.
+- Input validation and error handling.
+- Firebase security rules for protecting application data.
 
-The primary objectives of RentEasy are:
+---
 
-Simplify the process of finding rental properties.
-Provide property owners with an organized property management system.
-Improve trust through property and review oversight.
-Help students and professionals find suitable roommates.
-Digitize property visits and rental requests.
-Provide a centralized platform connecting tenants, owners, and administrators.
-Demonstrate real-world application development using Flutter and Firebase.
-🔮 Future Enhancements
-AI-based roommate recommendations.
-Advanced property recommendation system.
-Integrated online payment gateway.
-Digital rental agreement signing.
-Property verification system.
-Advanced fake-review detection.
-In-app chat between tenants and owners.
-Push notifications for rental updates.
-More advanced location-based property discovery.
-👨‍💻 Project Information
+## 🔮 Future Enhancements
 
-Project Name: RentEasy
+- AI-based roommate recommendations.
+- Smart property recommendations.
+- Integrated online payment gateway.
+- Digital rental agreement signing.
+- Advanced fake review detection.
+- In-app chat between tenants and owners.
+- Push notifications.
+- Advanced property verification.
 
-Project Type: College Group Project
+---
 
-Domain: Real Estate / Property Rental Management
+## 🎯 Project Goals
 
-Frontend: Flutter & Dart
+RentEasy aims to:
 
-Backend: Firebase
+- Make rental property discovery easier.
+- Reduce misleading property listings.
+- Improve trust through reviews and moderation.
+- Simplify property management for owners.
+- Help people find compatible roommates.
+- Bring tenants, owners, and administrators onto one platform.
 
-Repository: RentEasy Flutter Application
+---
 
-❤️ Acknowledgement
+## 👨‍💻 Project Details
 
-RentEasy was developed as an academic project with the goal of solving real-world rental accommodation problems through technology.
+| Detail | Information |
+|---|---|
+| Project Name | RentEasy |
+| Project Type | College Group Project |
+| Domain | Real Estate & Rental Management |
+| Frontend | Flutter & Dart |
+| Backend | Firebase |
+| Database | Cloud Firestore |
+| Repository | [GitHub](https://github.com/Raviraj-Dhadhal/renteasy_app_flutter) |
 
-We aim to make property discovery, rental management, and roommate finding simpler, smarter, and more reliable.
+---
 
-RentEasy – Making Renting Easier for Everyone!
+## ❤️ Our Vision
+
+We believe finding a home should be simple, transparent, and stress-free.
+
+**RentEasy – Making Renting Easier for Everyone!**
+
+---
